@@ -117,7 +117,7 @@ and builds are verified.
 ## Generation matrix
 
 The checked-in [`generated_project_matrix.json`](../tool/verify/generated_project_matrix.json)
-is the source for 25 required CI cases. A validator rejects missing, unexpected, duplicate,
+is the source for 33 required CI cases. A validator rejects missing, unexpected, duplicate,
 malformed, or misconfigured entries—including incorrect module selections and permission
 expectations—before matrix expansion. Each generated project is resolved,
 formatted, analyzed, tested, and built in Android debug and release; the matrix also checks
@@ -126,17 +126,18 @@ skipped, or unsuccessful runs, and CI uploads per-case test and release-manifest
 
 | Coverage group | Required cases | Current evidence |
 |---|---|---|
-| Named presets | `blank`, `core`, `demo`, `recommended`, `commerce`, `full` | Existing four presets have prior matrix evidence; `commerce` and `full` were locally generated, resolved, formatted, analyzed, tested, and debug/release built. Current-branch CI is pending. |
-| Localization | `demo` + `localization` | Previously exercised in the generated-project matrix; current-branch CI is pending. |
-| Auth alone | `auth-rest`, `auth-firebase`, `auth-supabase` | Prior generated-project evidence; current-branch CI is pending. |
-| Backends alone | `--backend rest`, `firebase`, `supabase` | Firestore and Supabase data-only builds were verified locally; explicit backend-selection matrix cases await CI. |
-| Matching auth/data | Firebase Auth + Firestore; Supabase Auth + Postgres/PostgREST | Supabase Auth + data has prior local generated-project evidence; Firebase pair awaits CI. |
-| Maximum Android composition | `full` + Firebase Auth + Firestore | Required CI case; pending. |
-| Standalone modules and platform pair | Preferences, database, offline data, commerce, commerce persistence, background work, notifications, updates, background work + notifications | Prior local/CI evidence as recorded by their milestone reports; current-branch CI is pending. |
+| Named presets | `blank`, `core`, `demo`, `recommended`, `commerce`, `full` | All six passed the v0.9.1 generated-project matrix; rerun required on the v0.10 candidate. |
+| Localization | `demo` + `localization` | Passed in the v0.9.1 matrix; rerun required on the v0.10 candidate. |
+| Auth and backend alone | `auth-rest`, `auth-firebase`, `auth-supabase`; each `--backend` provider | Passed in the v0.9.1 matrix; rerun required on the v0.10 candidate. |
+| Auth/backend cross-product | All 9 combinations of REST, Firebase, and Supabase auth with REST, Firebase, and Supabase data | All nine cases passed locally on 2026-12-05. The seven newly added combinations passed generated dependency resolution, analysis, tests, and Android debug/release builds (1,108 tests across the eight new matrix cases, including the additional full-Supabase composition). Exact-candidate CI remains pending. |
+| Maximum Android compositions | `full` + Firebase Auth + Firestore; `full` + Supabase Auth + Supabase data | Firebase maximum passed in v0.9.1 exact-candidate CI. Supabase maximum generated locally and passed dependency resolution, localization generation, format, analysis, 184 tests, debug/release APK builds, and permission inspection on 2026-12-05; CI remains pending. |
+| Standalone modules and platform pair | Preferences, database, offline data, commerce, commerce persistence, background work, notifications, updates, background work + notifications | Passed in v0.9.1 matrix; rerun required on the v0.10 candidate. |
+| Manifest pair classification | Every distinct pair among 27 shipped module manifests | 351 pairs checked locally: 347 graph-compatible, 4 conflict-rejected, 120 include an Android-only module, and all share Android. Pair classification does not claim every pair was built as a full project. |
 
 This table states the required coverage and its present evidence; it does not mark a
-not-yet-observed branch CI run as Verified (CI). The full pairwise set and historical
-compatibility regressions remain v0.10.0 work.
+not-yet-observed branch CI run as Verified (CI). The v0.9.1 merge CI passed all 32 jobs,
+including its then-required 25 generated-project cases. The eight new v0.10 generated-project
+cases are locally verified but not yet remotely verified.
 
 ## Coverage method
 
@@ -146,18 +147,25 @@ with debug and release APKs. Individual module manifests are validated separatel
 generator's own tests enumerate acceptance and absence rules for service
 and platform modules: a blank project has no optional service files, dependencies,
 imports, or module-specific permissions; selected projects receive only their declared
-files and native configuration. The maximum-capability Android composition is included in
-the v0.9.1 matrix; exhaustive pairwise combinations are scheduled for v0.10.0.
+files and native configuration. The maximum-capability Firebase/Firestore Android
+composition was included in the v0.9.1 matrix. v0.10 adds every auth/backend pair to
+generated CI and checks all 351 distinct module pairs against manifest requirements and
+conflicts in generator tests. Static pair coverage does not replace full builds for selected
+high-risk compositions.
 
 Every auth adapter is verified against one shared contract-test suite. The generated matrix
-also verifies each backend alone and the matching Firebase Auth + Firestore and Supabase
-Auth + Postgres/PostgREST compositions. The generator's own tests enumerate the selection
+also verifies each backend alone and all nine auth/backend pairings, including matching
+Firebase Auth + Firestore and Supabase Auth + Postgres/PostgREST compositions. The
+generator's own tests enumerate the selection
 rules: an unknown provider is refused, two data providers are refused, an unknown capability
 is refused, and a capability the chosen auth provider does not implement is refused with a
 message that names the providers that do.
 
-**The gap.** The 25 required cases do not cover every compatible module combination or the
-exhaustive pairwise set. That work remains in v0.10.0 and is recorded in `docs/DEFERRED.md`.
+**Remaining gap.** The matrix exercises risk-selected generated projects rather than building
+all 347 graph-compatible module pairs. The static pair test verifies graph resolution and
+prerequisite order; selected combinations receive full analysis, tests, debug/release builds,
+and manifest audits. Real-device, iOS, Play, and live-provider evidence is listed separately
+where this host or CI cannot provide it.
 
 ## Generator dependencies
 
@@ -194,9 +202,7 @@ optional generated-app dependencies, not a reusable-library lockfile.
 - The live Firebase and Supabase auth flows are not exercised: no provider project was
   available, so every provider behaviour is verified by contract tests over a fake. The
   provider configuration placeholders and the start-up configuration check are verified.
-- The 25-case v0.9.1 generated-project matrix includes all six named presets, each data
-  backend alone, matching provider auth/data pairs, the maximum-capability Android
-  composition, and the standalone module cases. It does not cover every compatible
-  combination; the exhaustive pairwise set is v0.10.0 work.
+- The v0.9.1 report records 25 generated-project cases. The v0.10 matrix expands this to 33
+  cases and adds all auth/backend pairings; new cases still require exact-candidate CI evidence.
 - The generator is a CLI proof of scope; `doctor` and `update-guide` arrive later.
 - The release signing configuration is still the debug key; real signing arrives later.

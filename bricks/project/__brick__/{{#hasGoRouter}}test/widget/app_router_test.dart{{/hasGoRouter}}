@@ -37,6 +37,21 @@ void main() {
       expect(find.text('Home'), findsOneWidget);
     });
 
+{{#hasFeatureExample}}    testWidgets('uses the platform route for a cold-start deep link', (tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = AppRoutes.counter;
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final router = buildAppRouter();
+
+      await tester.pumpWidget(_routerApp(router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Counter'), findsOneWidget);
+      expect(find.text('Home'), findsNothing);
+      expect(router.routerDelegate.currentConfiguration.uri.path, AppRoutes.counter);
+      expect(tester.takeException(), isNull);
+    });
+{{/hasFeatureExample}}
+
     testWidgets('renders the not-found screen for an unknown location', (tester) async {
       final router = buildAppRouter();
 

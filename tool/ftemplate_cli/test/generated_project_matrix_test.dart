@@ -12,10 +12,12 @@ void main() {
     test('enumerates all required presets, backends, and key compositions', () {
       final cases = validateMatrix(document);
 
-      expect(cases, hasLength(25));
+      expect(cases, hasLength(33));
       expect(cases.map((entry) => entry['name']), contains('commerce-preset'));
       expect(cases.map((entry) => entry['name']), contains('full-preset'));
       expect(cases.map((entry) => entry['name']), contains('full-maximum'));
+      expect(cases.map((entry) => entry['name']), contains('full-supabase'));
+      expect(cases.map((entry) => entry['name']), contains('auth-firebase-backend-supabase'));
     });
 
     test('rejects a matrix missing a required preset', () {

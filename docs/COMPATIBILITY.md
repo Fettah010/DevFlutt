@@ -129,15 +129,16 @@ skipped, or unsuccessful runs, and CI uploads per-case test and release-manifest
 | Named presets | `blank`, `core`, `demo`, `recommended`, `commerce`, `full` | All six passed the v0.9.1 generated-project matrix; rerun required on the v0.10 candidate. |
 | Localization | `demo` + `localization` | Passed in the v0.9.1 matrix; rerun required on the v0.10 candidate. |
 | Auth and backend alone | `auth-rest`, `auth-firebase`, `auth-supabase`; each `--backend` provider | Passed in the v0.9.1 matrix; rerun required on the v0.10 candidate. |
-| Auth/backend cross-product | All 9 combinations of REST, Firebase, and Supabase auth with REST, Firebase, and Supabase data | All nine cases passed locally on 2026-12-05. The seven newly added combinations passed generated dependency resolution, analysis, tests, and Android debug/release builds (1,108 tests across the eight new matrix cases, including the additional full-Supabase composition). Exact-candidate CI remains pending. |
-| Maximum Android compositions | `full` + Firebase Auth + Firestore; `full` + Supabase Auth + Supabase data | Firebase maximum passed in v0.9.1 exact-candidate CI. Supabase maximum generated locally and passed dependency resolution, localization generation, format, analysis, 184 tests, debug/release APK builds, and permission inspection on 2026-12-05; CI remains pending. |
+| Auth/backend cross-product | All 9 combinations of REST, Firebase, and Supabase auth with REST, Firebase, and Supabase data | All nine cases passed exact-candidate CI on 2026-12-05. The seven new combinations also passed locally; across the eight new matrix cases, including `full-supabase`, 1,108 tests passed. |
+| Maximum Android compositions | `full` + Firebase Auth + Firestore; `full` + Supabase Auth + Supabase data | Firebase maximum passed in v0.9.1 CI; Supabase maximum passed v0.10 exact-candidate CI and local dependency resolution, localization generation, format, analysis, 184 tests, debug/release APK builds, and permission inspection. |
 | Standalone modules and platform pair | Preferences, database, offline data, commerce, commerce persistence, background work, notifications, updates, background work + notifications | Passed in v0.9.1 matrix; rerun required on the v0.10 candidate. |
 | Manifest pair classification | Every distinct pair among 27 shipped module manifests | 351 pairs checked locally: 347 graph-compatible, 4 conflict-rejected, 120 include an Android-only module, and all share Android. Pair classification does not claim every pair was built as a full project. |
 
 This table states the required coverage and its present evidence; it does not mark a
 not-yet-observed branch CI run as Verified (CI). The v0.9.1 merge CI passed all 32 jobs,
 including its then-required 25 generated-project cases. The eight new v0.10 generated-project
-cases are locally verified but not yet remotely verified.
+cases passed exact-candidate CI. One generated build initially hit Maven Central HTTP 429 and passed
+when the failed job was rerun; see the [v0.10.0 evidence report](releases/v0.10.0-report.md).
 
 ## Coverage method
 
@@ -203,6 +204,6 @@ optional generated-app dependencies, not a reusable-library lockfile.
   available, so every provider behaviour is verified by contract tests over a fake. The
   provider configuration placeholders and the start-up configuration check are verified.
 - The v0.9.1 report records 25 generated-project cases. The v0.10 matrix expands this to 33
-  cases and adds all auth/backend pairings; new cases still require exact-candidate CI evidence.
+  cases and adds all auth/backend pairings; all 33 passed on the v0.10 candidate SHA.
 - The generator is a CLI proof of scope; `doctor` and `update-guide` arrive later.
 - The release signing configuration is still the debug key; real signing arrives later.

@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes.
 
+## [0.10.0] - 2026-12-07
+
+### Added
+
+- Exhaustive module-pair compatibility classification and expanded generated-project CI coverage
+  for all auth/backend combinations, all named presets, and the maximum Android composition.
+- Generated auth, persistence/offline, commerce, notification, and update-fallback checks, plus
+  architecture, module-authoring, troubleshooting, and upgrade guidance.
+- Live Supabase and dedicated Firebase test-project validation evidence, including email
+  verification, retained-session refresh, owner-scoped database access, and test-data cleanup.
+
+### Changed
+
+- Release verification now records generated APK size samples, exact CI/Patrol results, and
+  explicit device/provider limits.
+
+### Verification limits
+
+- Google Play internal-track update behavior, physical-device behavior and repeated performance
+  samples, iOS builds, independent external review, production app signing, and Firebase Console
+  issue/health diagnostics were not verified. The release claims are limited to the emulator,
+  generated-project, and bounded live-provider evidence recorded in `docs/releases/v0.10.0-report.md`.
+- This GitHub pre-release contains the source template and release evidence; it does not distribute
+  a Play-uploaded or production-signed mobile app.
+
 ## [0.9.1] - 2026-11-01
 
 ### Added

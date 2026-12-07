@@ -1001,6 +1001,8 @@ and the generator ships the complete named preset set before the v0.10 feature f
 
 **Outcome:** all supported named presets and selected module combinations are tested as full generated projects.
 
+**Status: Complete** (2026-12-07). Source-only GitHub pre-release [`v0.10.0`](https://github.com/Fettah010/DevFlutt/releases/tag/v0.10.0) is published at verified commit `2d4d9847fac17cd111685a82b4fd0ed8709707d7`. Exact-head CI passed all 40 jobs and API 35 Patrol passed. The release includes no Android binary. Play internal-track updates, physical-device behavior/repeated performance samples, iOS, independent external review, production app signing, and Firebase Console issue/health diagnostics remain unverified and are explicitly excluded from verified claims. The next milestone is v0.11.0.
+
 ### Implement
 
 - Complete generator compatibility matrix, dependency conflict tests, pairwise combination tests, and maximum-capability composition.

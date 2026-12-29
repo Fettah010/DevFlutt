@@ -61,7 +61,14 @@ class ProjectSpec {
 
   static void _validateName(String value) {
     final unsafe = value.codeUnits.any(
-      (unit) => unit < 0x20 || unit == 0x7f || unit == 0x22 || unit == 0x27 || unit == 0x5c || unit == 0x60 || unit == 0x24,
+      (unit) =>
+          unit < 0x20 ||
+          unit == 0x7f ||
+          unit == 0x22 ||
+          unit == 0x27 ||
+          unit == 0x5c ||
+          unit == 0x60 ||
+          unit == 0x24,
     );
     if (unsafe) {
       throw FormatException(

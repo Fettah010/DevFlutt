@@ -5,12 +5,12 @@ Flutter app, or compose a standalone project from the modules your product needs
 
 | | |
 |---|---|
-| Latest published version | [`v0.9.1` pre-release](https://github.com/Fettah010/DevFlutt/releases/tag/v0.9.1) |
-| Flutter / Dart | Flutter `3.47.7` / Dart `3.13.x` |
+| Latest published version | [`v0.10.0` pre-release](https://github.com/Fettah010/DevFlutt/releases/tag/v0.10.0) |
+| Flutter / Dart | Flutter `3.47.7` (CI) / Dart `3.13.x` |
 | Android | JDK `17`, compile/target SDK `36`, minimum SDK `24` |
 | License | [MIT](LICENSE) |
 
-> `v1.0.0` has not been released. The next milestone is `v0.10.0`, focused on integration hardening.
+> `v1.0.0` has not been released. The next milestone is `v0.11.0` — release candidate and freeze.
 > Follow progress in the [roadmap](Flutter-Android-App-Template-Roadmap-v0.1.0-to-v1.0.0.md)
 > and [release plans and reports](docs/releases/).
 
@@ -42,10 +42,11 @@ select a flavor: `dev`, `staging`, or `prod`.
 
 ### Generate a project
 
-From the repository root, resolve the generator dependencies and create a minimal app:
+From the repository root, resolve the bundled generator's own dependencies (it is a separate
+Dart package) and create a minimal app:
 
 ```bash
-dart pub get
+(cd tool/ftemplate_cli && dart pub get)
 dart run tool/ftemplate_cli/bin/ftemplate.dart create \
   --name "My App" --org com.example --preset blank --output ./my_app
 ```
@@ -137,6 +138,7 @@ Review the [security baseline](docs/SECURITY-BASELINE.md),
 | [Testing](docs/TESTING.md) | Local checks, generated-project verification, and CI |
 | [Security baseline](docs/SECURITY-BASELINE.md) | Security controls and responsibility boundaries |
 | [Upgrading generated apps](docs/UPGRADING.md) | Compare and manually adopt upstream template changes |
+| [Releasing](docs/RELEASING.md) | Release gates, versioning, tags, and rollback policy |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common generation, build, and platform issues |
 | [Roadmap](Flutter-Android-App-Template-Roadmap-v0.1.0-to-v1.0.0.md) | Release sequence and milestone scope |
 | [Release plans and reports](docs/releases/) | Per-version plans and evidence |

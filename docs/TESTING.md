@@ -97,9 +97,9 @@ generated files, so CI can format-check every generated project as well.
 
 The generated-project matrix is defined in
 [`tool/verify/generated_project_matrix.json`](../tool/verify/generated_project_matrix.json).
-Its validator requires all six named presets, each data backend in isolation, both
-provider-matching auth/data compositions, the maximum-capability Android composition, and
-the standalone module cases, with exact preset/auth/backend/module selections and
+Its validator requires exactly 33 cases: all six named presets, each data backend in
+isolation, all nine auth/backend combinations, the maximum-capability Android compositions,
+and the standalone module cases, with exact preset/auth/backend/module selections and
 permission expectations. CI fails if a required case is missing, unexpected, or
 misconfigured and records the enumerated case count. Each generated test run uses the JSON
 reporter; the guard rejects unsuccessful completion, zero executed tests, and skipped tests.
@@ -137,9 +137,11 @@ These are generated-project widget tests; Patrol still targets the reference app
 
 The v0.9.1 matrix adds the `commerce` and `full` presets, `--backend
 rest|firebase|supabase` as standalone selections, Firebase Auth + Firestore, Supabase Auth
-+ Postgres/PostgREST, and a full Android Firebase composition. `full` runs
-`flutter gen-l10n` before format, analysis, tests, and builds. Each case checks release
-permissions and platform components. AndroidX may contribute an app-scoped
++ Postgres/PostgREST, and a full Android Firebase composition. v0.10 expands the matrix to
+33 cases by adding all nine auth/backend pairs and `full-supabase`; generator tests also
+classify all 351 distinct module pairs statically (347 compatible, 4 conflict-rejected).
+`full` runs `flutter gen-l10n` before format, analysis, tests, and builds. Each case checks
+release permissions and platform components. AndroidX may contribute an app-scoped
 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` to every merged release manifest; it is
 platform-generated and distinct from optional runtime permissions.
 

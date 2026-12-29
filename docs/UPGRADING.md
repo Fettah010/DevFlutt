@@ -68,6 +68,75 @@ apply what you want.
 
 ## Release notes for upgrading
 
+### To v0.11.0-rc.1
+
+**What changed**
+
+- Release candidate and freeze: no change to CLI flags, module IDs, manifest schema, presets,
+  generated layout, dependencies, or SDK constraints from `v0.10.0`. Version identifiers now
+  agree across `pubspec.yaml`, `ftemplate version`, generated `.devflutt.yaml`, and release notes.
+- Documentation reconciled with verified `v0.10.0` generated output.
+
+**How to upgrade**
+
+1. No generated-project code or dependency migration is needed from `v0.10.0`.
+2. Compare against the tagged snapshot as described above if you want the updated documentation
+   or version metadata.
+3. Report RC feedback through the repository issues or pull requests.
+
+### To v0.10.0
+
+**What changed**
+
+- Integration hardening: exhaustive static classification of all 351 module pairs (347 compatible,
+  4 conflict-rejected), plus a 33-case generated-project matrix adding all nine auth/backend
+  combinations and `full-supabase`.
+- Added generated auth, persistence/offline, commerce, notification, and update-fallback checks,
+  and architecture, module-authoring, troubleshooting, and upgrade guidance.
+- Bounded live Supabase and dedicated Firebase test-project validation evidence was recorded;
+  no generated-app contract or dependency changed for those tests.
+
+**How to upgrade**
+
+1. Compare your generated project with the `v0.10.0` snapshot; no automatic update is performed.
+2. If you combine auth and data providers, verify your selection against
+   `docs/COMPATIBILITY.md` and re-run `ftemplate create --dry-run` before copying changes.
+3. Keep Play, physical-device, iOS, production-signing, and Firebase Console limits in mind;
+   they remain unverified in the `v0.10.0` report.
+
+### To v0.9.1
+
+**What changed**
+
+- New `--backend none|rest|firebase|supabase` option, shared Firebase and Supabase
+  configuration cores, Firestore and Supabase Postgres/PostgREST modules, and the `commerce`
+  and Android-only `full` presets. Auth and data providers remain selected independently.
+- Generated-project CI expanded to 25 cases with Gradle dependency and wrapper caching.
+- Firebase Storage/Realtime/Analytics and Supabase Storage/Realtime/Edge Functions/Analytics
+  are not included.
+
+**How to upgrade**
+
+1. Compare against `v0.9.1`, then copy only the new module files, dependencies, and Android
+   configuration you need.
+2. Set `--backend` explicitly when generating; omitting it keeps no data provider.
+
+### To v0.9.0
+
+**What changed**
+
+- Opt-in `localization` module using Flutter `gen-l10n` (English and Arabic sample resources),
+  RTL-aware layouts, locale-aware formatting, expanded Material 3 components, reduced-motion
+  route transitions, and automated accessibility guideline checks.
+- Blank output excludes localization assets and dependencies.
+
+**How to upgrade**
+
+1. To add localization, copy the `localization` module files, `l10n.yaml`, ARB resources, and
+   dependencies from a generated `v0.9.0`+ project, then run `flutter gen-l10n` before analysis
+   and tests.
+2. Keep reduced-motion and accessibility checks in your app's verification commands.
+
 ### To v0.8.0
 
 **What changed**

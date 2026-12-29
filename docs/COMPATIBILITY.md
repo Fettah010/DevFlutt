@@ -126,19 +126,20 @@ skipped, or unsuccessful runs, and CI uploads per-case test and release-manifest
 
 | Coverage group | Required cases | Current evidence |
 |---|---|---|
-| Named presets | `blank`, `core`, `demo`, `recommended`, `commerce`, `full` | All six passed the v0.9.1 generated-project matrix; rerun required on the v0.10 candidate. |
-| Localization | `demo` + `localization` | Passed in the v0.9.1 matrix; rerun required on the v0.10 candidate. |
-| Auth and backend alone | `auth-rest`, `auth-firebase`, `auth-supabase`; each `--backend` provider | Passed in the v0.9.1 matrix; rerun required on the v0.10 candidate. |
+| Named presets | `blank`, `core`, `demo`, `recommended`, `commerce`, `full` | All six passed the exact-candidate `v0.10.0` CI matrix (40 jobs, [run 47848118998](https://github.com/Fettah010/DevFlutt/actions/runs/47848118998)). |
+| Localization | `demo` + `localization` | Passed in the exact-candidate `v0.10.0` CI matrix. |
+| Auth and backend alone | `auth-rest`, `auth-firebase`, `auth-supabase`; each `--backend` provider | Passed in the exact-candidate `v0.10.0` CI matrix. |
 | Auth/backend cross-product | All 9 combinations of REST, Firebase, and Supabase auth with REST, Firebase, and Supabase data | All nine cases passed exact-candidate CI on 2026-12-05. The seven new combinations also passed locally; across the eight new matrix cases, including `full-supabase`, 1,108 tests passed. |
-| Maximum Android compositions | `full` + Firebase Auth + Firestore; `full` + Supabase Auth + Supabase data | Firebase maximum passed in v0.9.1 CI; Supabase maximum passed v0.10 exact-candidate CI and local dependency resolution, localization generation, format, analysis, 184 tests, debug/release APK builds, and permission inspection. |
-| Standalone modules and platform pair | Preferences, database, offline data, commerce, commerce persistence, background work, notifications, updates, background work + notifications | Passed in v0.9.1 matrix; rerun required on the v0.10 candidate. |
+| Maximum Android compositions | `full` + Firebase Auth + Firestore; `full` + Supabase Auth + Supabase data | Both passed exact-candidate `v0.10.0` CI; Supabase maximum also passed local dependency resolution, localization generation, format, analysis, 184 tests, debug/release APK builds, and permission inspection. |
+| Standalone modules and platform pair | Preferences, database, offline data, commerce, commerce persistence, background work, notifications, updates, background work + notifications | Passed in the exact-candidate `v0.10.0` CI matrix. |
 | Manifest pair classification | Every distinct pair among 27 shipped module manifests | 351 pairs checked locally: 347 graph-compatible, 4 conflict-rejected, 120 include an Android-only module, and all share Android. Pair classification does not claim every pair was built as a full project. |
 
-This table states the required coverage and its present evidence; it does not mark a
-not-yet-observed branch CI run as Verified (CI). The v0.9.1 merge CI passed all 32 jobs,
-including its then-required 25 generated-project cases. The eight new v0.10 generated-project
-cases passed exact-candidate CI. One generated build initially hit Maven Central HTTP 429 and passed
-when the failed job was rerun; see the [v0.10.0 evidence report](releases/v0.10.0-report.md).
+This table states the required coverage and its present evidence. The `v0.10.0` exact-head CI
+passed all 40 jobs, including all 33 generated-project cases on commit
+`2d4d9847fac17cd111685a82b4fd0ed8709707d7`, and API 35 Patrol passed in
+[run 47848118962](https://github.com/Fettah010/DevFlutt/actions/runs/47848118962). One generated
+build initially hit Maven Central HTTP 429 and passed when the failed job was rerun; see the
+[v0.10.0 evidence report](releases/v0.10.0-report.md).
 
 ## Coverage method
 
@@ -149,7 +150,7 @@ generator's own tests enumerate acceptance and absence rules for service
 and platform modules: a blank project has no optional service files, dependencies,
 imports, or module-specific permissions; selected projects receive only their declared
 files and native configuration. The maximum-capability Firebase/Firestore Android
-composition was included in the v0.9.1 matrix. v0.10 adds every auth/backend pair to
+composition is included in the matrix. v0.10 added every auth/backend pair to
 generated CI and checks all 351 distinct module pairs against manifest requirements and
 conflicts in generator tests. Static pair coverage does not replace full builds for selected
 high-risk compositions.
@@ -191,19 +192,23 @@ optional generated-app dependencies, not a reusable-library lockfile.
 
 ## Known gaps
 
-- The v0.8 API 33+ emulator and physical-device permission/tap/background smoke, and the
-  Play internal-track update test, remain unverified. The local AVD entries could not be
-  started because their configuration files contain unresolved placeholders.
-- v0.8 release APK sizes are recorded as single-build reference values in the completion
-  report; no repeated performance measurement or size budget is claimed.
-- iOS build smoke is scheduled for v0.10.0. The three v0.8 modules are Android-only and
-  are rejected for iOS before generation.
-- The `DioApiClient` error mapping is verified by review and by the contract tests over
-  the fake client; the Dio transport itself is not exercised against a live server.
-- The live Firebase and Supabase auth flows are not exercised: no provider project was
-  available, so every provider behaviour is verified by contract tests over a fake. The
-  provider configuration placeholders and the start-up configuration check are verified.
-- The v0.9.1 report records 25 generated-project cases. The v0.10 matrix expands this to 33
-  cases and adds all auth/backend pairings; all 33 passed on the v0.10 candidate SHA.
-- The generator is a CLI proof of scope; `doctor` and `update-guide` arrive later.
-- The release signing configuration is still the debug key; real signing arrives later.
+- Physical-device lifecycle and repeated performance samples, Play internal-track update
+  behavior, iOS build smoke, independent external review, production app signing, and
+  Firebase Console project issue/health diagnostics are **Not run / Owner action** as of
+  `v0.10.0`; emulator and fake-backed results are not substituted for them.
+- Release APK sizes for `blank`, `core`, `recommended`, and `full` are single-build local
+  samples with exact SHA-256 in the `v0.10.0` report; no repeated performance measurement
+  or size budget is claimed.
+- iOS builds require macOS; there is no macOS host or CI workflow. The three Android-only
+  modules (`background-work`, `local-notifications`, `app-updates`) are rejected for
+  iOS-only generation before files are written.
+- The `DioApiClient` error mapping is verified by review and by contract tests over the
+  fake client; the Dio transport itself is not exercised against a live server.
+- Bounded live Supabase and dedicated Firebase test-project smoke tests passed in `v0.10.0`
+  (signup/sign-in, email verification, session refresh, owner-scoped data access, anonymous
+  or cross-owner denial, and cleanup). Other provider services and production rules remain
+  outside the verified scope; see `docs/releases/v0.10.0-report.md`.
+- The exact `v0.10.0` generated-project matrix contains 33 cases, including all nine
+  auth/backend pairings and `full-supabase`; all 33 passed exact-candidate CI.
+- The generator is a CLI proof of scope; `doctor` and `update-guide` remain unimplemented.
+- The release signing configuration is still the debug key; real signing is owner-managed.

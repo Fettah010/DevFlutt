@@ -14,7 +14,7 @@ validation as server security. The `v0.9.0` milestone covers "polished UI states
 lists the form fields among the core UI components.
 Value: an application can reach a signed-in state without writing its own form, and the
 states are consistent across providers.
-Likely milestone: v0.9.0.
+Likely milestone: unscheduled (not delivered in v0.9.0 or v0.10.0).
 Depends on: `auth-core` and one adapter; the design-system module for the widgets.
 Risk: low. The form is a thin layer over the adapter, and the contract already defines
 the failure cases it has to show.
@@ -78,17 +78,19 @@ authenticated-response cache.
 Depends on: a separate cache policy and implementation.
 Risk: low.
 
-## The exhaustive module-combination matrix
+## The exhaustive built module-combination matrix
 
-Problem: the generated-project matrix covers the six named presets, each backend selection,
-matching auth/data pairs, and the maximum-capability Android composition, plus the previously
-selected standalone module cases. It does not cover every compatible combination.
+Problem: the generated-project matrix covers 33 risk-selected cases (all six named presets,
+every auth/backend pair, standalone modules, and maximum Android compositions), not full
+builds of every graph-compatible module pair.
 Evidence: `tool/verify/generated_project_matrix.json` enumerates the required CI cases.
-The roadmap §9.4 schedules the exhaustive pairwise set and historical-compatibility
-regressions for the hardening milestone.
-Value: a reviewer knows exactly which combinations are proven and which are not.
-Likely milestone: v0.10.0.
-Depends on: nothing.
+`v0.10.0` completed exhaustive **static** classification of all 351 module pairs
+(347 graph-compatible, 4 conflict-rejected) in generator tests; static pair coverage is
+not full generated-project builds.
+Value: a reviewer knows exactly which combinations are built and which are only statically
+resolved.
+Likely milestone: unscheduled (post-v1.0.0 if demand justifies CI time).
+Depends on: additional emulator/CI capacity for hundreds of generated builds.
 Risk: low, as long as the gap is stated rather than implied away.
 
 ## Patrol coverage for generated projects
@@ -100,16 +102,16 @@ former matrix used a synthetic widget. Generated-project native UI coverage need
 harness that launches each generated app's own entry point.
 Value: UI behavior can be proven for generated output without presenting a synthetic test
 as product evidence.
-Likely milestone: v0.10.0 integration hardening.
+Likely milestone: unscheduled (not delivered in v0.10.0 integration hardening).
 Depends on: a generated-project Patrol harness that uses the generated test bundle and
 Android host configuration.
 Risk: medium. Running a full generated UI matrix adds emulator time and maintenance; keep
 the fast generator build/test matrix as the baseline.
 
-## Scheduled v0.7.0 release job lacks Git identity
+## Scheduled v0.7.0 release workflow lacks Git identity
 
-Problem: the scheduled release workflow cannot create its annotated tag because its Git
-runner has no committer identity configured.
+Problem: `.github/workflows/release-v0-7-0.yml` still cannot create its annotated tag on
+its own because its Git runner has no committer identity configured.
 Evidence: GitHub Actions run
 [40537208016](https://github.com/Fettah010/DevFlutt/actions/runs/40537208016) failed at
 the tag step with `fatal: empty ident name`; the `v0.7.0` tag and pre-release were later
@@ -120,16 +122,17 @@ Depends on: the release workflow's Git tag creation and repository identity poli
 Risk: low for the already-published v0.7.0 release; medium for a future release if the
 workflow still attempts to create a tag without configuring an identity.
 
-## v0.8.0 physical-device and Play-track verification
+## Physical-device and Play-track verification
 
-Problem: local generated-project checks cannot prove notification lifecycle behavior on
-physical hardware or a real Play in-app update flow.
-Evidence: generated-module tests and Android builds pass locally; the available API 36 AVD
-configuration files contain unresolved placeholders and fail to start. No physical device
-or Play internal-testing track is available in this environment.
+Problem: generated-project checks and emulator runs cannot prove repeated physical-device
+performance/lifecycle behavior or a real Play in-app update flow.
+Evidence: `v0.8.0` recorded owner confirmation of device/Play checks as an attestation; the
+exact-head `v0.10.0` evidence report lists Play internal-track updates, physical-device
+lifecycle and repeated performance samples as **Not run**, with API 35/36 emulator and
+fake-backed tests only.
 Value: confirms permission prompts, notification tap routing, background execution, and
 Play update behavior beyond fake-backed tests and build-time evidence.
-Likely milestone: v0.8.0 release gate.
-Depends on: a valid API 33+ emulator or owner-provided Android device and a signed build
-published to a Google Play internal-testing track.
-Risk: high; the release must remain blocked until these behaviors are tested and recorded.
+Likely milestone: Owner action before `v1.0.0` stable claims.
+Depends on: a signed build published to a Google Play internal-testing track and an
+owner-provided Android device with repeated performance samples.
+Risk: high; stable claims must stay limited to observed evidence until these run.

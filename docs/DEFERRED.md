@@ -136,3 +136,49 @@ Likely milestone: Owner action before `v1.0.0` stable claims.
 Depends on: a signed build published to a Google Play internal-testing track and an
 owner-provided Android device with repeated performance samples.
 Risk: high; stable claims must stay limited to observed evidence until these run.
+
+## Generator failure-path and dry-run completeness
+
+Problem: `--force` deletes the destination before the temp→destination move, so a failed
+move can destroy existing user data; `--dry-run` omits the planned file list and overwrite
+status; malformed `.devflutt.yaml` or `FileSystemException` can escape with a stack trace
+instead of an actionable exit code.
+Evidence: independent second-pass review of `v0.11.0-rc.1` (2026-12-29),
+`tool/ftemplate_cli/lib/src/cli/commands/create_command.dart:161-205`,
+`generation_engine.dart:147-156`, `template_metadata.dart:51-60`.
+Value: stronger safe-overwrite guarantee and truthful dry-run/diagnostics.
+Likely milestone: v1.0.0 hardening (with regression tests; changes generated/CLI behavior,
+so restarts RC validation).
+Depends on: backup-and-restore rename strategy and dry-run file-list comparison tests.
+Risk: medium; must not weaken existing overwrite protections.
+
+## Auth adapter hardening
+
+Problem: several R3 edge cases remain: Firebase `_onUserChanged` launches an unawaited
+closure without error handling; Firebase/Supabase port adapters catch only SDK exceptions,
+so other platform/network errors can escape the sealed `AuthError` contract; a refresh
+failure followed by a secure-store clear error can leave stale `authenticated` state;
+`rest_session_codec.dart` accepts an unparsable `expiresAt` as "never expires" and uses
+unchecked casts; `auth_route_redirect.dart` double-decodes the `redirect` query parameter;
+`port.currentUser!` is dereferenced after `await` in Firebase/Supabase `refreshSession()`;
+`RestAuthAdapter.signOut()` skips local clearance on non-`AuthError` port failures.
+Evidence: independent second-pass review of `v0.11.0-rc.1` (2026-12-29); file and line
+references in `docs/releases/v0.11.0-report.md`.
+Value: fail-closed auth/session behavior under malformed storage, concurrency, and
+provider failure.
+Likely milestone: v1.0.0 hardening (restarts RC validation because generated code changes).
+Depends on: shared contract-test fakes injecting non-SDK exceptions and malformed sessions.
+Risk: high for auth correctness; requires failing tests first and matrix revalidation.
+
+## Manifest-to-native declaration parity
+
+Problem: `backend-firestore.yaml` declares `nativeChanges.android: []` although generation
+injects a Gradle namespace hook; `background-work.yaml` declares three permissions that
+are contributed by plugin manifest merge rather than emitted into the main manifest;
+`auth-core.yaml` outputs lists two non-existent filenames.
+Evidence: independent second-pass review of `v0.11.0-rc.1` (2026-12-29),
+`manifests/modules/*.yaml`, `tool/ftemplate_cli/test/generation_engine_test.dart:607-609`.
+Value: dry-run summaries and module manifests exactly describe generated native changes.
+Likely milestone: v1.0.0 hardening (manifest/CLI output changes restart RC validation).
+Depends on: manifest-vs-brick parity test and dry-run output assertions.
+Risk: low; no current permission leak, but documentation accuracy is a v1.0.0 criterion.

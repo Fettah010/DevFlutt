@@ -199,5 +199,6 @@ These are resolved by ADRs in the milestone that needs them:
 - `ADR-004` HTTP client, error model, retry policy, cache policy, token refresh — accepted, v0.4.0
 - `ADR-006` Auth and backend adapters, capability descriptors, token-refresh serialization — accepted, v0.5.0
 - `ADR-007` Logging, crash-reporting, and analytics adapters — accepted, v0.4.0
+- `ADR-008` Preferences, local database, offline sample, and checkout boundary — accepted, v0.7.0 (covers the local database and migration topic listed as ADR-005 in the roadmap)
 
 See [ADR-000-template.md](adr/ADR-000-template.md) for the ADR format.

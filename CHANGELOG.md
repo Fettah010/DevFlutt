@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes.
 
-## [0.11.0-rc.1]
+## [0.11.0-rc.1] - 2026-12-29
 
 ### Changed
 
@@ -23,7 +23,11 @@ No unreleased changes.
 - Unchanged from `v0.10.0`: Google Play internal-track updates, physical-device behavior
   and repeated performance samples, iOS builds, independent external review, production
   app signing, and Firebase Console issue/health diagnostics are not verified.
-- The RC gates and publication evidence are recorded in `docs/releases/v0.11.0-report.md`.
+- Exact-head CI on commit `ecced1613fcf9a54aa2270a3260e1263dfb1011f` passed all 40 jobs,
+  including the 33-case generated-project matrix ([run 52436917250](https://github.com/Fettah010/DevFlutt/actions/runs/52436917250));
+  exact-head API 35 Patrol passed ([run 52436917189](https://github.com/Fettah010/DevFlutt/actions/runs/52436917189)).
+  A clean clone passed the README quickstart, generated a release APK, and passed `verify.ps1` 17/17.
+  The RC gates and publication evidence are recorded in `docs/releases/v0.11.0-report.md`.
 
 ## [0.10.0] - 2026-12-07
 

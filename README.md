@@ -5,12 +5,13 @@ Flutter app, or compose a standalone project from the modules your product needs
 
 | | |
 |---|---|
-| Latest published version | [`v0.10.0` pre-release](https://github.com/Fettah010/DevFlutt/releases/tag/v0.10.0) |
+| Latest published version | [`v0.11.0-rc.1` pre-release](https://github.com/Fettah010/DevFlutt/releases/tag/v0.11.0-rc.1) |
 | Flutter / Dart | Flutter `3.47.7` (CI) / Dart `3.13.x` |
 | Android | JDK `17`, compile/target SDK `36`, minimum SDK `24` |
 | License | [MIT](LICENSE) |
 
-> `v1.0.0` has not been released. The next milestone is `v0.11.0` — release candidate and freeze.
+> `v1.0.0` has not been released. `v0.11.0` is the release candidate and freeze of the
+> `v0.10.0` feature set; its public contracts are frozen.
 > Follow progress in the [roadmap](Flutter-Android-App-Template-Roadmap-v0.1.0-to-v1.0.0.md)
 > and [release plans and reports](docs/releases/).
 

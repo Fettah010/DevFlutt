@@ -1025,6 +1025,8 @@ and the generator ships the complete named preset set before the v0.10 feature f
 
 ## `v0.11.0` — Release candidate and freeze
 
+**Status: Complete** (2026-12-29). Source-only GitHub pre-release [`v0.11.0-rc.1`](https://github.com/Fettah010/DevFlutt/releases/tag/v0.11.0-rc.1) published at exact verified commit `ecced1613fcf9a54aa2270a3260e1263dfb1011f`; exact-head CI passed all 40 jobs in [run 52436917250](https://github.com/Fettah010/DevFlutt/actions/runs/52436917250) and API 35 Patrol passed in [run 52436917189](https://github.com/Fettah010/DevFlutt/actions/runs/52436917189). Public contracts are frozen; platform and owner-action limitations from `v0.10.0` remain unverified and excluded from claims. The next milestone is `v1.0.0`.
+
 **Outcome:** feature scope is frozen; focus shifts from adding features to proving reliability and clarity.
 
 ### Implement

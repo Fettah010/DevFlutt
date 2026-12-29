@@ -5,7 +5,7 @@ Flutter app, or compose a standalone project from the modules your product needs
 
 | | |
 |---|---|
-| Latest published version | [`v0.11.0-rc.1` pre-release](https://github.com/Fettah010/DevFlutt/releases/tag/v0.11.0-rc.1) |
+| Latest published version | [`v0.11.0-rc.2` pre-release](https://github.com/Fettah010/DevFlutt/releases/tag/v0.11.0-rc.2) |
 | Flutter / Dart | Flutter `3.47.7` (CI) / Dart `3.13.x` |
 | Android | JDK `17`, compile/target SDK `36`, minimum SDK `24` |
 | License | [MIT](LICENSE) |

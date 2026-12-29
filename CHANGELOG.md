@@ -24,9 +24,12 @@ No unreleased changes.
 
 ### Verification
 
-- Exact-head CI, API 35 Patrol, local API 36 emulator Patrol, generated platform-services
-  integration tests (notification permission denied and granted), and the 5-run proxy
-  performance probe are recorded in `docs/releases/v0.11.0-report.md`.
+- Exact-head CI on commit `3036a5f6b48600ccbe5aa93beb28bf1d347d1865` passed all 40 jobs
+  ([run 52570232494](https://github.com/Fettah010/DevFlutt/actions/runs/52570232494)) and
+  API 35 Patrol passed ([run 52570232616](https://github.com/Fettah010/DevFlutt/actions/runs/52570232616)).
+  Local API 36 emulator Patrol, generated platform-services integration tests (notification
+  permission denied and granted), and the 5-run proxy performance probe are recorded in
+  `docs/releases/v0.11.0-report.md`.
 - The `v0.11.0-rc.1` tag and release remain unchanged; this iteration is published as
   `v0.11.0-rc.2`.
 

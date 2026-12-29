@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes.
 
+## [0.11.0-rc.2] - 2026-12-29
+
+### Fixed
+
+- Reject invalid `--org` values and control/quote characters in `--name` before generation,
+  and quote YAML-significant application names in `pubspec.yaml` and `.devflutt.yaml`.
+  Previously an attacker-influenced `--org` could inject Gradle/Kotlin code and a name
+  containing `:` or `#` could corrupt generated YAML. Invalid input now exits 64 with an
+  actionable message and writes no files.
+- Generated `bootstrap()` now calls `authAdapter.restoreSession()` before the first frame when
+  an authentication adapter is selected, with a fail-closed sign-out attempt on restoration
+  failure. Previously cold-start sessions stayed in `AuthStatus.unknown`.
+
+### Verification
+
+- Exact-head CI, API 35 Patrol, local API 36 emulator Patrol, generated platform-services
+  integration tests (notification permission denied and granted), and the 5-run proxy
+  performance probe are recorded in `docs/releases/v0.11.0-report.md`.
+- The `v0.11.0-rc.1` tag and release remain unchanged; this iteration is published as
+  `v0.11.0-rc.2`.
+
 ## [0.11.0-rc.1] - 2026-12-29
 
 ### Changed

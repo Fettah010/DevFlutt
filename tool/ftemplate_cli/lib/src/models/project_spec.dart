@@ -1,6 +1,6 @@
 /// The user's requested project configuration.
 class ProjectSpec {
-  const ProjectSpec({
+  ProjectSpec({
     required this.name,
     required this.org,
     required this.preset,
@@ -10,7 +10,12 @@ class ProjectSpec {
     this.dryRun = false,
     this.force = false,
     this.skipPub = false,
-  });
+  }) {
+    _validateOrg(org);
+    _validateName(name);
+    // Validate the derived package identifier up front as well.
+    _toSnakeCase(name);
+  }
 
   /// Human-facing application name.
   final String name;
@@ -44,6 +49,27 @@ class ProjectSpec {
 
   /// The Android application ID derived from [org] and [projectName].
   String get applicationId => '$org.$projectName';
+
+  static void _validateOrg(String value) {
+    if (!RegExp(r'^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$').hasMatch(value)) {
+      throw FormatException(
+        'Invalid --org "$value". Use a lowercase reverse-domain identifier '
+        'such as com.example (letters, digits, hyphens, and dots).',
+      );
+    }
+  }
+
+  static void _validateName(String value) {
+    final unsafe = value.codeUnits.any(
+      (unit) => unit < 0x20 || unit == 0x7f || unit == 0x22 || unit == 0x27 || unit == 0x5c || unit == 0x60 || unit == 0x24,
+    );
+    if (unsafe) {
+      throw FormatException(
+        'Invalid --name "$value". Avoid control characters, quotes, '
+        'backslashes, backticks, and dollar signs.',
+      );
+    }
+  }
 
   static String _toSnakeCase(String value) {
     final normalized = value

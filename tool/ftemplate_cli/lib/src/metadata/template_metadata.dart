@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -22,7 +23,7 @@ class TemplateMetadata {
     final modules = plan.modules.map((module) => module.id).toList();
     final buffer = StringBuffer()
       ..writeln('template_version: $packageVersion')
-      ..writeln('project_name: ${plan.spec.name}')
+      ..writeln('project_name: ${jsonEncode(plan.spec.name)}')
       ..writeln('package: ${plan.spec.projectName}')
       ..writeln('application_id: ${plan.spec.applicationId}')
       ..writeln('modules:');

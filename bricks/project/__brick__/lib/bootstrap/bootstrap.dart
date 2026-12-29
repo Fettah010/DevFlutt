@@ -48,7 +48,18 @@ Future<void> bootstrap() async {
   );
 {{/hasAuthSupabase}}{{^hasAuthSupabase}}  await initializeSupabaseCore();
 {{/hasAuthSupabase}}{{/hasSupabaseCore}}{{#hasServices}}  final services = buildAppServices(config);
-{{/hasServices}}{{#hasStateRiverpod}}  runApp(AppProviderScope(child: DevFluttApp(config: config{{#hasServices}}, services: services{{/hasServices}}{{#hasLocalNotifications}}, router: router{{/hasLocalNotifications}})));
+{{#hasAuth}}  debugPrint('Generated app bootstrap restoring authentication session.');
+  try {
+    await services.authAdapter.restoreSession();
+  } on Object {
+    debugPrint('Generated app bootstrap session restoration failed.');
+    try {
+      await services.authAdapter.signOut();
+    } on Object {
+      debugPrint('Generated app bootstrap could not clear state after restore failure.');
+    }
+  }
+{{/hasAuth}}{{/hasServices}}{{#hasStateRiverpod}}  runApp(AppProviderScope(child: DevFluttApp(config: config{{#hasServices}}, services: services{{/hasServices}}{{#hasLocalNotifications}}, router: router{{/hasLocalNotifications}})));
 {{/hasStateRiverpod}}{{^hasStateRiverpod}}  runApp(DevFluttApp(config: config{{#hasServices}}, services: services{{/hasServices}}{{#hasLocalNotifications}}, router: router{{/hasLocalNotifications}}));
 {{/hasStateRiverpod}}{{#hasLocalNotifications}}  routeHandler.applyPendingRouteAfterFirstFrame();
 {{/hasLocalNotifications}}  debugPrint('Generated app bootstrap completed.');

@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes.
 
+## [0.11.0-rc.1]
+
+### Changed
+
+- Release candidate and freeze: version identifiers are aligned across `pubspec.yaml`,
+  the generator CLI, generated `.devflutt.yaml` metadata, and release notes. No public
+  CLI flags, module IDs, manifest schema, presets, generated layout, dependencies, or
+  SDK constraints changed from `v0.10.0`.
+
+### Verification limits
+
+- Unchanged from `v0.10.0`: Google Play internal-track updates, physical-device behavior
+  and repeated performance samples, iOS builds, independent external review, production
+  app signing, and Firebase Console issue/health diagnostics are not verified.
+- The RC gates and publication evidence are recorded in `docs/releases/v0.11.0-report.md`.
+
 ## [0.10.0] - 2026-12-07
 
 ### Added

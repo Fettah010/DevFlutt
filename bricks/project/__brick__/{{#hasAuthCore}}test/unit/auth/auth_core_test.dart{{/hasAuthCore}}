@@ -308,6 +308,16 @@ void main() {
       expect(loginRedirectTarget(redirect), '/orders/42?tab=history');
     });
 
+    test('a percent-encoded destination survives a round trip', () {
+      const destination = '/items/%2520x?tag=%25';
+      final redirect = loginRedirect(
+        loginLocation: '/login',
+        requestedLocation: destination,
+      );
+
+      expect(loginRedirectTarget(redirect), destination);
+    });
+
     test('a login location without a destination has no target', () {
       expect(loginRedirectTarget('/login'), isNull);
     });

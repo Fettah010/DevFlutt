@@ -158,6 +158,10 @@ class RestAuthAdapter implements AuthAdapter {
         await port.logout(refreshToken);
       } on AuthError catch (error) {
         backendFailure = error;
+      } on Object {
+        backendFailure = const ProviderFailureError(
+          message: 'The authentication provider failed during sign-out.',
+        );
       }
     }
 
@@ -201,8 +205,15 @@ class RestAuthAdapter implements AuthAdapter {
       sessionStore.write(encodeRestAuthSession(session));
 
   Future<void> _clearSession() async {
-    await sessionStore.clear();
+    // Publish in-memory sign-out first so a Keystore/lock failure cannot leave
+    // the adapter in an authenticated state with an invalid token.
     _publish(const AuthState.unauthenticated());
+    try {
+      await sessionStore.clear();
+    } on Object {
+      // In-memory sign-out is authoritative; the secure store will be retried
+      // on the next restore/sign-out.
+    }
   }
 
   AuthState _publish(AuthState state) {

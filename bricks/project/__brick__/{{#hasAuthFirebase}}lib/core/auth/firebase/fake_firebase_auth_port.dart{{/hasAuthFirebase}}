@@ -145,6 +145,9 @@ class FakeFirebaseAuthPort implements FirebaseAuthPort {
     return signedIn;
   }
 
+  /// Emits a provider user-change event for deterministic stream tests.
+  void emitUser(AuthUser? value) => _controller.add(value);
+
   /// Releases the change stream.
   Future<void> dispose() => _controller.close();
 }

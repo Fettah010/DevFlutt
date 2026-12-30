@@ -113,12 +113,11 @@ class SupabaseAuthAdapter implements AuthAdapter {
       throw const NotSignedInError();
     }
     final token = await port.accessToken(forceRefresh: true);
-    if (token == null) {
+    final user = port.currentUser;
+    if (token == null || user == null) {
       throw const SessionExpiredError();
     }
-    return _publish(
-      AuthState.authenticated(_session(port.currentUser!, token)),
-    );
+    return _publish(AuthState.authenticated(_session(user, token)));
   }
 
   Future<AuthState> _sessionFor(AuthUser user) async {

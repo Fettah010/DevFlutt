@@ -126,12 +126,11 @@ class FirebaseAuthAdapter implements AuthAdapter {
       throw const NotSignedInError();
     }
     final token = await port.idToken(forceRefresh: true);
-    if (token == null) {
+    final user = port.currentUser;
+    if (token == null || user == null) {
       throw const SessionExpiredError();
     }
-    return _publish(
-      AuthState.authenticated(_session(port.currentUser!, token)),
-    );
+    return _publish(AuthState.authenticated(_session(user, token)));
   }
 
   Future<AuthState> _sessionFor(AuthUser user) async {
@@ -148,12 +147,16 @@ class FirebaseAuthAdapter implements AuthAdapter {
       return;
     }
     unawaited(() async {
-      final token = await port.idToken(forceRefresh: false);
-      if (token == null) {
+      try {
+        final token = await port.idToken(forceRefresh: false);
+        if (token == null) {
+          _publish(const AuthState.unauthenticated());
+          return;
+        }
+        _publish(AuthState.authenticated(_session(user, token)));
+      } on Object {
         _publish(const AuthState.unauthenticated());
-        return;
       }
-      _publish(AuthState.authenticated(_session(user, token)));
     }());
   }
 

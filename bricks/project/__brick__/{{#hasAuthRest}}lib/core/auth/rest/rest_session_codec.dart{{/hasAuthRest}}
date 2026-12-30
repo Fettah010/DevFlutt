@@ -41,16 +41,37 @@ AuthSession? decodeRestAuthSession(String? stored) {
     return null;
   }
 
+  final email = decoded['email'];
+  final displayName = decoded['displayName'];
+  final isEmailVerified = decoded['isEmailVerified'];
+  final refreshToken = decoded['refreshToken'];
   final expiresAt = decoded['expiresAt'];
+  if ((email != null && email is! String) ||
+      (displayName != null && displayName is! String) ||
+      (isEmailVerified != null && isEmailVerified is! bool) ||
+      (refreshToken != null && refreshToken is! String)) {
+    return null;
+  }
+  DateTime? parsedExpiry;
+  if (expiresAt != null) {
+    if (expiresAt is! String) {
+      return null;
+    }
+    parsedExpiry = DateTime.tryParse(expiresAt);
+    if (parsedExpiry == null) {
+      return null;
+    }
+  }
+
   return AuthSession(
     user: AuthUser(
       id: id,
-      email: decoded['email'] as String?,
-      displayName: decoded['displayName'] as String?,
-      isEmailVerified: decoded['isEmailVerified'] as bool? ?? false,
+      email: email as String?,
+      displayName: displayName as String?,
+      isEmailVerified: isEmailVerified ?? false,
     ),
     accessToken: accessToken,
-    refreshToken: decoded['refreshToken'] as String?,
-    expiresAt: expiresAt is String ? DateTime.tryParse(expiresAt) : null,
+    refreshToken: refreshToken as String?,
+    expiresAt: parsedExpiry,
   );
 }

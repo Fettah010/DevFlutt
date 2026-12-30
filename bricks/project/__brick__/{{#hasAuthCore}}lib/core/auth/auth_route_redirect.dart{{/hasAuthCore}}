@@ -66,5 +66,6 @@ String? loginRedirectTarget(String loginLocation) {
   if (target == null || target.isEmpty) {
     return null;
   }
-  return Uri.decodeComponent(target);
+  // Uri.queryParameters already decoded the parameter once.
+  return target;
 }

@@ -15,6 +15,7 @@ nativeChanges:
     - Android WorkManager components are contributed by the selected Flutter plugin.
     - Remove plugin foreground-service permissions because the generated adapter does not expose foreground work.
     - Remove the plugin POST_NOTIFICATIONS permission unless local-notifications is also selected.
+    - ACCESS_NETWORK_STATE, WAKE_LOCK, and RECEIVE_BOOT_COMPLETED are contributed by the plugin's merged manifest rather than written into the generated main manifest.
   ios: []
 permissions:
   - android.permission.ACCESS_NETWORK_STATE

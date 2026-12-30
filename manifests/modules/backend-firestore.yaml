@@ -12,7 +12,8 @@ pubDependencies:
   - name: cloud_firestore
     version: ^7.1.0
 nativeChanges:
-  android: []
+  android:
+    - "android/build.gradle.kts: supply the cloud_firestore namespace compatibility hook required on AGP 9.1.0."
   ios: []
 permissions:
   - android.permission.INTERNET

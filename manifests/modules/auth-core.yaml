@@ -25,12 +25,11 @@ capabilities: []
 outputs:
   - lib/core/auth/auth_adapter.dart
   - lib/core/auth/auth_capabilities.dart
-  - lib/core/auth/auth_controller.dart
   - lib/core/auth/auth_error.dart
   - lib/core/auth/auth_route_redirect.dart
   - lib/core/auth/auth_session.dart
   - lib/core/auth/auth_state.dart
-  - lib/core/auth/secure_session_store.dart
+  - lib/core/auth/fake_auth_adapter.dart
   - lib/core/auth/session_store.dart
   - lib/core/auth/token_refresh_coordinator.dart
 requiredSetup:

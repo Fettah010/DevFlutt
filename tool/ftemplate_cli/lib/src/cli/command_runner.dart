@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:yaml/yaml.dart';
 
 import 'command.dart';
 import 'commands/create_command.dart';
@@ -62,6 +63,18 @@ class FtemplateCommandRunner {
     } on ArgParserException catch (argError) {
       error('Error: ${argError.message}');
       return 64;
+    } on YamlException catch (yamlError) {
+      error(
+        'Error: YAML could not be parsed (${yamlError.message}). Check your '
+        'input values or manifest file.',
+      );
+      return 64;
+    } on FileSystemException catch (fsError) {
+      error(
+        'Error: File system operation failed for "${fsError.path ?? 'unknown path'}": '
+        '${fsError.message}. Check permissions and the output path.',
+      );
+      return 65;
     }
   }
 

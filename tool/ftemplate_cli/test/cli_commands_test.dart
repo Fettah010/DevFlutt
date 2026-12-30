@@ -98,6 +98,8 @@ void main() {
         'com.example',
         '--preset',
         'blank',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -120,6 +122,8 @@ void main() {
         'com.example',
         '--backend',
         'rest',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -141,6 +145,8 @@ void main() {
         'firebase',
         '--auth',
         'supabase',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -161,6 +167,8 @@ void main() {
         'com.example',
         '--backend',
         'supabase',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -181,6 +189,8 @@ void main() {
         'com.example',
         '--module',
         'backend-firestore',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -198,6 +208,8 @@ void main() {
         'com.example',
         '--backend',
         'magic',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], err: err.writeln);
 
@@ -300,6 +312,8 @@ void main() {
         'com.example',
         '--module',
         'local-notifications',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -415,6 +429,8 @@ void main() {
         'com.example',
         '--preset',
         'core',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -440,6 +456,8 @@ void main() {
         'com.example',
         '--preset',
         'demo',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -457,6 +475,8 @@ void main() {
         'com.example',
         '--preset',
         'blank',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -476,6 +496,8 @@ void main() {
         'blank',
         '--auth',
         'rest',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -497,6 +519,8 @@ void main() {
         'blank',
         '--auth',
         'firebase',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -516,6 +540,8 @@ void main() {
         'com.example',
         '--auth',
         'magic',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], err: err.writeln);
 
@@ -538,6 +564,8 @@ void main() {
         'firebase',
         '--auth-capability',
         'one-time-password-sign-in',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], out: out.writeln);
 
@@ -559,6 +587,8 @@ void main() {
         'rest',
         '--auth-capability',
         'one-time-password-sign-in',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], err: err.writeln);
 
@@ -582,6 +612,8 @@ void main() {
         'rest',
         '--auth-capability',
         'telepathy',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], err: err.writeln);
 
@@ -601,6 +633,8 @@ void main() {
         'blank',
         '--auth-capability',
         'email-password-sign-in',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], err: err.writeln);
 
@@ -622,6 +656,8 @@ void main() {
         'firebase',
         '--module',
         'auth-supabase',
+        '--brick-dir',
+        '../../bricks/project',
         '--dry-run',
       ], err: err.writeln);
 

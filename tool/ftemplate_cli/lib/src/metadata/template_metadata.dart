@@ -54,7 +54,12 @@ Map<String, dynamic>? readMetadata(Directory projectDir) {
   if (!file.existsSync()) {
     return null;
   }
-  final decoded = loadYaml(file.readAsStringSync());
+  Object? decoded;
+  try {
+    decoded = loadYaml(file.readAsStringSync());
+  } on YamlException {
+    return null;
+  }
   if (decoded is! YamlMap) {
     return null;
   }

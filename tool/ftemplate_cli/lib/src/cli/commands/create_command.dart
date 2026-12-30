@@ -158,16 +158,43 @@ class CreateCommand extends FtemplateCommand {
       if (plan.configKeys.isNotEmpty) {
         emit('Config keys: ${plan.configKeys.join(', ')}');
       }
-      if (spec.dryRun) {
-        emit('Dry run — no files written.');
-        return 0;
-      }
-
       final brickDir = results.option('brick-dir');
       final engine = GenerationEngine(brickPath: p.absolute(brickDir ?? brickPath));
       final destination = Directory(spec.output);
+      final occupied = GenerationEngine.isNonEmpty(destination);
 
-      if (GenerationEngine.isNonEmpty(destination) && !spec.force) {
+      if (spec.dryRun) {
+        final preview = await engine.generate(
+          plan,
+          tempParent: _nearestExistingParent(destination.parent),
+        );
+        try {
+          final files = <String>[];
+          for (final entity in preview.projectDir.listSync(recursive: true)) {
+            if (entity is File) {
+              files.add(
+                p.relative(entity.path, from: preview.projectDir.path).replaceAll(r'\', '/'),
+              );
+            }
+          }
+          files.sort();
+          emit('Planned files:');
+          for (final file in files) {
+            emit('  $file');
+          }
+          if (occupied) {
+            emit(spec.force ? 'Overwrite: yes (--force)' : 'Overwrite: refused (use --force)');
+          }
+          emit('Dry run — no files written.');
+        } finally {
+          if (preview.projectDir.existsSync()) {
+            await preview.projectDir.delete(recursive: true);
+          }
+        }
+        return 0;
+      }
+
+      if (occupied && !spec.force) {
         error(
           'Destination "${spec.output}" is not empty. Use --force to overwrite '
           'or choose a different --output.',
@@ -180,14 +207,26 @@ class CreateCommand extends FtemplateCommand {
         plan,
         tempParent: _nearestExistingParent(destination.parent),
       );
+      Directory? backup;
       try {
         if (spec.force && destination.existsSync()) {
-          await destination.delete(recursive: true);
+          backup = Directory(
+            '${destination.path}.ftemplate-backup-${DateTime.now().microsecondsSinceEpoch}',
+          );
+          await destination.rename(backup.path);
         }
         await GenerationEngine.moveInto(result.projectDir, destination);
+      } on Object {
+        if (backup != null && backup.existsSync()) {
+          await backup.rename(destination.path);
+        }
+        rethrow;
       } finally {
         if (result.projectDir.existsSync()) {
           await result.projectDir.delete(recursive: true);
+        }
+        if (backup != null && backup.existsSync()) {
+          await backup.delete(recursive: true);
         }
       }
 

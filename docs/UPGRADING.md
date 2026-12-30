@@ -68,6 +68,36 @@ apply what you want.
 
 ## Release notes for upgrading
 
+### To v1.0.0
+
+**What changed**
+
+- Stable release with frozen public CLI flags, module IDs, manifest schema, presets,
+  generated layout, config keys, and pinned SDK constraints. `v1.0.0` generates
+  Android-only projects (owner-approved scope decision, 2026-12-30); iOS generation is
+  deferred to a post-1.0.0 feature.
+- Generator input validation tightened: `--org` must be a lowercase reverse-domain
+  identifier and `--name` rejects control characters, quotes, backslashes, backticks,
+  and dollar signs; YAML-significant display names are safely quoted. Invalid input
+  exits 64 before writing.
+- `--dry-run` now prints the exact planned file list and overwrite status; `--force`
+  backs up an existing destination before moving generated output and restores it on
+  failure. `ftemplate version` and generated `.devflutt.yaml` report `1.0.0`.
+- Generated auth adapters harden error containment, stored-session validation, redirect
+  round-tripping, and sign-out/refresh state ordering; generated `bootstrap()` restores
+  the authentication session before the first frame.
+
+**How to upgrade**
+
+1. No code or dependency migration from `v0.11.0-rc.2` is required; compare your project
+   with the `v1.0.0` snapshot as described above.
+2. If you automate `ftemplate create`, review stricter `--org`/`--name` validation and
+   the new `Planned files:` / `Overwrite:` lines in `--dry-run` output.
+3. If you generate with `--platforms ios`, treat output as Android-only until a later
+   release adds `ios/` scaffolding; Android-only modules remain rejected for `ios`.
+4. Review `docs/COMPATIBILITY.md` and `docs/releases/v1.0.0-report.md` for verified
+   scope and owner actions before distribution.
+
 ### To v0.11.0-rc.1
 
 **What changed**

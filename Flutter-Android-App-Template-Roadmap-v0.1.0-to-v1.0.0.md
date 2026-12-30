@@ -1075,6 +1075,14 @@ and the generator ships the complete named preset set before the v0.10 feature f
 
 Every criterion is a release blocker unless explicitly marked informational.
 
+> **Owner-approved scope decision (2026-12-30):** For `v1.0.0`, generated projects are
+> Android-only (no `ios/` scaffold). The iOS generation/build-smoke criterion below is
+> satisfied by explicit scope disclosure and rejection of Android-only module selections
+> for `--platforms ios`; actual iOS generation and macOS build smoke are deferred to a
+> post-1.0.0 feature. Other owner-dependent checks (physical device/repeated performance,
+> Play internal-track updates, external human review, production signing, Firebase Console
+> diagnostics) remain disclosed as unverified in `docs/releases/v1.0.0-report.md`.
+
 ### Generation
 
 - [ ] GitHub repository functions as a normal, buildable blank-first Flutter app template.

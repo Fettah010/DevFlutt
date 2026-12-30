@@ -36,7 +36,9 @@ No tag or release is created while a required gate is failed, unobserved, or blo
 
 - Tag `v<version>` only at the exact verified commit; never move, replace, or delete a
   published tag. Pre-1.0 and RC iterations are GitHub **pre-releases**; `v1.0.0` is a normal
-  release.
+  (non-pre-release) GitHub Release.
+- At `v1.0.0`, verify the GitHub template-repository flag is enabled (`isTemplate: true`)
+  and that all documented limitations and owner actions are disclosed in the release notes.
 - GitHub releases currently publish source and evidence, not Play-uploaded or production-signed
   binaries. If artifacts are attached, build them with documented reproducible commands and
   record SHA-256 checksums.

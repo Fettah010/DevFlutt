@@ -1,6 +1,6 @@
 name: devflutt
 description: A blank-first Flutter Android app template.
-version: 0.11.0-rc.2+1
+version: 1.0.0+1
 publish_to: none
 
 environment:

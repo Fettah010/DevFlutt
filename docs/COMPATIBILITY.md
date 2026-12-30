@@ -193,15 +193,19 @@ optional generated-app dependencies, not a reusable-library lockfile.
 ## Known gaps
 
 - Physical-device lifecycle and repeated performance samples, Play internal-track update
-  behavior, iOS build smoke, independent external review, production app signing, and
-  Firebase Console project issue/health diagnostics are **Not run / Owner action** as of
-  `v0.10.0`; emulator and fake-backed results are not substituted for them.
+  behavior, external human review, production app signing, and Firebase Console
+  project issue/health diagnostics are **Not run / Owner action**; emulator and
+  fake-backed results are not substituted for them.
 - Release APK sizes for `blank`, `core`, `recommended`, and `full` are single-build local
   samples with exact SHA-256 in the `v0.10.0` report; no repeated performance measurement
   or size budget is claimed.
-- iOS builds require macOS; there is no macOS host or CI workflow. The three Android-only
-  modules (`background-work`, `local-notifications`, `app-updates`) are rejected for
-  iOS-only generation before files are written.
+- **Android-only scope for `v1.0.0` (owner-approved 2026-12-30):** the generator emits
+  only an `android/` native scaffold; no `ios/` directory or iOS build smoke exists.
+  `--platforms ios` with Android-only modules (`background-work`,
+  `local-notifications`, `app-updates`, `backend-firestore`, and other Android-only
+  selections) is rejected before writing; shared-core `ios` selections still produce
+  Android-only output and must not be interpreted as iOS support. iOS generation is
+  deferred to a post-1.0.0 feature.
 - The `DioApiClient` error mapping is verified by review and by contract tests over the
   fake client; the Dio transport itself is not exercised against a live server.
 - Bounded live Supabase and dedicated Firebase test-project smoke tests passed in `v0.10.0`

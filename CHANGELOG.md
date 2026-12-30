@@ -9,6 +9,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 No unreleased changes.
 
+## [1.0.0] - 2026-12-30
+
+### Changed
+
+- Stable `v1.0.0` release of the blank-first Flutter Android app template and bundled
+  `ftemplate` generator. Public CLI flags, module IDs, manifest schema, presets, generated
+  layout, config keys, and pinned SDK constraints remain frozen from `v0.11.0`.
+- **Owner-approved scope decision (2026-12-30):** `v1.0.0` generates Android-only projects.
+  There is no `ios/` scaffold and no iOS build claim; iOS generation is deferred to a
+  post-1.0.0 feature. Android-only module selections for `--platforms ios` continue to be
+  rejected with actionable diagnostics before writing.
+
+### Fixed
+
+- Auth adapters: contain token failures from Firebase `userChanges`, map non-SDK provider
+  exceptions to typed `AuthError`, guard post-await user dereference during refresh,
+  publish in-memory sign-out before secure-store clearance, validate all stored REST
+  session fields strictly, avoid double-decoding redirect destinations, and clear local
+  sign-out state even on non-`AuthError` backend logout failures.
+- Generator: `--dry-run` lists the exact planned files and reports overwrite status;
+  `--force` renames an existing destination to a sibling backup before moving generated
+  output and restores it on failure; malformed YAML/filesystem errors produce actionable
+  non-zero exits; module manifests now match generated files and native changes.
+- Retains the `v0.11.0-rc.2` fixes: strict `--org`/`--name` validation and YAML quoting,
+  and cold-start `authAdapter.restoreSession()` in generated bootstrap.
+
+### Verification and limits
+
+- Exact-head CI (40 jobs including the 33-case generated-project matrix), API 35 Patrol,
+  local `verify.ps1`, red-first auth/generator regression tests, and clean-clone quickstart.
+- Not verified / owner actions: Google Play internal-track updates, physical-device
+  lifecycle and repeated performance samples, iOS generation/build, external human review,
+  production app signing, and Firebase Console issue/health diagnostics. See
+  `docs/releases/v1.0.0-report.md`.
+
 ## [0.11.0-rc.2] - 2026-12-29
 
 ### Fixed

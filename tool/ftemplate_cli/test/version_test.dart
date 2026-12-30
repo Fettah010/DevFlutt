@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 void main() {
   group('version', () {
     test('release identifier is consistent across pubspec, changelog, CLI and metadata', () {
-      const expected = '0.11.0-rc.2';
+      const expected = '1.0.0';
       final pubspec = File('../../pubspec.yaml').readAsStringSync();
       final changelog = File('../../CHANGELOG.md').readAsStringSync();
 

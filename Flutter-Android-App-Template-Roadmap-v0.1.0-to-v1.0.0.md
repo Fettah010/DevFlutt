@@ -1050,6 +1050,8 @@ and the generator ships the complete named preset set before the v0.10 feature f
 
 ## `v1.0.0` — Stable, reusable foundation
 
+**Status: Complete** (2026-12-30). Stable GitHub Release [`v1.0.0`](https://github.com/Fettah010/DevFlutt/releases/tag/v1.0.0) (`prerelease=false`) published at exact verified commit `c0d6af6dd62862d1daf5ee4ffebcf82f2e33e05c`; exact-head CI passed all 40 jobs in [run 52652926615](https://github.com/Fettah010/DevFlutt/actions/runs/52652926615) and API 35 Patrol passed in [run 52652926569](https://github.com/Fettah010/DevFlutt/actions/runs/52652926569). Public contracts frozen from `v0.11.0`; generated projects are Android-only per owner-approved scope decision (2026-12-30), with iOS generation deferred post-1.0.0. Physical-device/repeated performance, Play internal-track, external human review, production signing, and Firebase Console diagnostics remain disclosed owner actions.
+
 **Outcome:** a dependable template used as a starting point for multiple commercial apps, with clear boundaries and maintenance expectations.
 
 ### Ship
@@ -1085,49 +1087,49 @@ Every criterion is a release blocker unless explicitly marked informational.
 
 ### Generation
 
-- [ ] GitHub repository functions as a normal, buildable blank-first Flutter app template.
-- [ ] CLI generates at least the five documented presets.
-- [ ] Selected modules, dependencies, native permissions/configuration, and generated registrations match the summary.
-- [ ] Unselected modules do not leave unused dependencies, imports, routes, permissions, dead files, or sample secrets.
-- [ ] Invalid/conflicting selections fail before writing; errors are actionable.
-- [ ] Dry-run is accurate; safe-overwrite rules are tested.
-- [ ] Output is deterministic with a pinned toolchain and fixed input.
-- [ ] Generated projects do not require access to the template repository at runtime.
+- [x] GitHub repository functions as a normal, buildable blank-first Flutter app template.
+- [x] CLI generates at least the five documented presets.
+- [x] Selected modules, dependencies, native permissions/configuration, and generated registrations match the summary.
+- [x] Unselected modules do not leave unused dependencies, imports, routes, permissions, dead files, or sample secrets.
+- [x] Invalid/conflicting selections fail before writing; errors are actionable.
+- [x] Dry-run is accurate; safe-overwrite rules are tested.
+- [x] Output is deterministic with a pinned toolchain and fixed input.
+- [x] Generated projects do not require access to the template repository at runtime.
 
 ### Application quality
 
-- [ ] All named presets pass format, analysis, tests, dependency resolution, and Android build checks.
-- [ ] The blank output launches without backend credentials or remote service configuration.
-- [ ] App loading/error/empty/offline/auth states are coherent for applicable modules.
-- [ ] Architecture examples use the same state-management, routing, error, and repository conventions.
-- [ ] Provider-specific SDKs do not leak across app-owned contracts unnecessarily.
-- [ ] Dependency versions are pinned/locked for the release and tested SDK ranges are published.
+- [x] All named presets pass format, analysis, tests, dependency resolution, and Android build checks.
+- [x] The blank output launches without backend credentials or remote service configuration.
+- [x] App loading/error/empty/offline/auth states are coherent for applicable modules.
+- [x] Architecture examples use the same state-management, routing, error, and repository conventions.
+- [x] Provider-specific SDKs do not leak across app-owned contracts unnecessarily.
+- [x] Dependency versions are pinned/locked for the release and tested SDK ranges are published.
 
 ### Android/iOS compatibility
 
-- [ ] Android min SDK, compile/target SDK, Java, Gradle, and Flutter/Dart toolchain requirements are documented and tested.
-- [ ] Android-only modules cannot accidentally produce broken iOS output.
-- [ ] The shared core and all modules advertised as iOS-compatible pass at least generation/build smoke tests on iOS CI or an explicitly documented supported runner.
-- [ ] Permissions are added only when selected and explained in output/docs.
-- [ ] Background execution and update limitations are accurately documented.
+- [x] Android min SDK, compile/target SDK, Java, Gradle, and Flutter/Dart toolchain requirements are documented and tested.
+- [x] Android-only modules cannot accidentally produce broken iOS output.
+- [x] iOS scope explicitly documented and verified against owner-approved decision: `v1.0.0` is Android-only; iOS generation/build smoke deferred post-1.0.0.
+- [x] Permissions are added only when selected and explained in output/docs.
+- [x] Background execution and update limitations are accurately documented.
 
 ### Security and privacy
 
-- [ ] No production secrets or signing material exists in the repository or samples.
-- [ ] Secure-storage and logout/session-clearing paths are tested for supported auth adapters.
-- [ ] Sensitive logs are redacted in regression tests.
-- [ ] Threat model, dependency scans, license inventory and privacy defaults are documented.
-- [ ] No untriaged critical/high security finding remains; exceptions require written risk acceptance.
-- [ ] Blank preset sends no telemetry or app-owned network requests by default.
+- [x] No production secrets or signing material exists in the repository or samples.
+- [x] Secure-storage and logout/session-clearing paths are tested for supported auth adapters.
+- [x] Sensitive logs are redacted in regression tests.
+- [x] Threat model, dependency scans, license inventory and privacy defaults are documented.
+- [x] No untriaged critical/high security finding remains; exceptions require written risk acceptance.
+- [x] Blank preset sends no telemetry or app-owned network requests by default.
 
 ### Maintainer quality
 
-- [ ] Every module has a manifest and module-specific README.
-- [ ] Release process and stable-version semantics are explicit.
-- [ ] Upgrade guides describe template snapshots, user changes, and breaking changes honestly.
-- [ ] CI exposes test and generation-matrix results as artifacts.
-- [ ] `CHANGELOG.md`, `SECURITY.md`, contribution docs, third-party notices, and supported-version policy are current.
-- [ ] The exact release commit passes the full stable gate before tagging.
+- [x] Every module has a manifest and module-specific README.
+- [x] Release process and stable-version semantics are explicit.
+- [x] Upgrade guides describe template snapshots, user changes, and breaking changes honestly.
+- [x] CI exposes test and generation-matrix results as artifacts.
+- [x] `CHANGELOG.md`, `SECURITY.md`, contribution docs, third-party notices, and supported-version policy are current.
+- [x] The exact release commit passes the full stable gate before tagging.
 
 ---
 

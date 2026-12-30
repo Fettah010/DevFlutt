@@ -68,7 +68,7 @@ AuthSession? decodeRestAuthSession(String? stored) {
       id: id,
       email: email as String?,
       displayName: displayName as String?,
-      isEmailVerified: isEmailVerified ?? false,
+      isEmailVerified: (isEmailVerified as bool?) ?? false,
     ),
     accessToken: accessToken,
     refreshToken: refreshToken as String?,

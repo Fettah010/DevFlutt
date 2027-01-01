@@ -1,6 +1,7 @@
 import 'package:modular_core/modular_core.dart';
 import 'package:yaml/yaml.dart' show YamlList, YamlMap;
 
+import '../schema/relative_path.dart';
 import '../schema/validation.dart';
 import '../schema/yaml_document.dart';
 import 'capability_descriptor.dart';
@@ -531,7 +532,7 @@ final class CapabilityDescriptorValidator {
         final seen = <String>{};
         for (var index = 0; index < list.length; index++) {
           final item = list[index];
-          if (item is! String || !_isSafeRelativePath(item)) {
+          if (item is! String || !isSafeRelativePath(item)) {
             issues.add(
               ValidationIssue(
                 'agent.entryFiles[$index]',
@@ -620,18 +621,6 @@ final class CapabilityDescriptorValidator {
         );
       }
     }
-  }
-
-  bool _isSafeRelativePath(String path) {
-    if (path.isEmpty || path.startsWith('/') || path.contains(r'\') || path.contains(':')) {
-      return false;
-    }
-    for (final segment in path.split('/')) {
-      if (segment.isEmpty || segment == '.' || segment == '..') {
-        return false;
-      }
-    }
-    return true;
   }
 
   static String _join(String parent, String child) => parent.isEmpty ? child : '$parent.$child';

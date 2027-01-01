@@ -8,7 +8,7 @@ is in [`docs/releases/modular-v0.1.0-plan.md`](../../docs/releases/modular-v0.1.
 | Schema | Validator | Status |
 |---|---|---|
 | `capability.schema.json` (`capability.yaml`) | `CapabilityDescriptorValidator` in `modular/shell/modular_cli` | P0 |
-| `modular.schema.json` (`modular.yaml`) | composition validator in `modular/shell/modular_cli` | T03 |
+| `modular.schema.json` (`modular.yaml`) | `CompositionValidator` in `modular/shell/modular_cli` | P0 |
 
 ## `capability.yaml`
 
@@ -32,25 +32,47 @@ rejected at every level.
 | `tests` | Mapping of declared part name to a non-empty test command. Every declared part needs a command, and commands for undeclared parts are rejected. |
 | `agent` | `entryFiles` (non-empty unique repository-relative POSIX paths; no leading slash, backslash, drive, `.` or `..` segment, or trailing slash) and `budgetLines` (integer `>= 1`, a proposed target calibrated in phase P3). |
 
+## `modular.yaml`
+
+One file per composition selects active capabilities, each capability part's
+source, and the backend runtime transport.
+
+Required fields: `schemaVersion`, `composition`, `capabilities`, `runtime`.
+Unknown fields are rejected at every level.
+
+| Field | Rule |
+|---|---|
+| `schemaVersion` | Must be `1`. |
+| `composition` | Composition id: lowercase letters, digits, and hyphens starting with a letter (`shop`). |
+| `capabilities` | Non-empty list of capability entries with unique `id`s. Each entry requires `id` and `contract`; `frontend` and `backend` are optional. Unknown entry fields are rejected. |
+| `runtime` | One of `in-process`, `local-host`, `remote`. |
+| Part source | A strict mapping discriminated by `source`: `path` requires `ref` (safe repository-relative POSIX path; no leading slash, backslash, drive, `.`/`..` segments, or trailing slash) and optional `version` (integer `>= 1`); `git` requires `url` (`https://`, `http://`, `ssh://`, `git://`, `file://`, or `user@host:path`, no whitespace), `ref` (non-empty ref without whitespace), and optional `version` (integer `>= 1`); `hosted` requires `package` (Dart package name `[a-z][a-z0-9_]*`) and `version` (pinned semver string such as `1.0.0`, no ranges or carets). Fields from another source kind are rejected. |
+
+Composition requires a `contract` source for every capability because the
+triad always includes a contract. Duplicate capability ids are rejected.
+
 ## Validator contract
 
 - Entry points: `CapabilityDescriptorValidator.parseYaml(source, sourceName: ...)`
-  and `.validate(decodedDocument, sourceName: ...)`.
+  / `.validate(decodedDocument, sourceName: ...)` for `capability.yaml`, and
+  `CompositionValidator.parseYaml(source, sourceName: ...)` /
+  `.validate(decodedDocument, sourceName: ...)` for `modular.yaml`.
 - Input is parsed with `package:yaml`; YAML syntax errors and duplicate mapping
   keys are rejected before field validation.
-- Valid input returns `Ok<CapabilityDescriptor>` with immutable collections.
-  Invalid input returns `Err<CapabilityDescriptor>` carrying a `SchemaError`
+- Valid input returns `Ok<CapabilityDescriptor>` or `Ok<ModularComposition>` with
+  immutable collections. Invalid input returns `Err<T>` carrying a `SchemaError`
   (`code: 'schema_invalid'`) whose `issues` list every finding with a path
-  (`parts[1]`, `agent.entryFiles[0]`, `$`) and a message that states what is
-  wrong and how to fix it.
+  (`parts[1]`, `agent.entryFiles[0]`, `capabilities[1].id`, `$`) and a message
+  that states what is wrong and how to fix it.
 - Validators are pure: no file-system access beyond the provided string, no
-  network calls, no writes, no code execution.
-- The JSON Schema documents the shape; the Dart validator additionally enforces
-  cross-field rules (tests for exactly the declared parts, path safety). A parity
-  test in `modular/shell/modular_cli/test/src/schema/schema_parity_test.dart`
-  keeps required fields, known fields, constants, and part names aligned. Update
-  both files together and update the sketch in `docs/MODULAR-TEMPLATE-PLAN.md`
-  when a field changes.
+  network calls, no source resolution, no writes, no code execution.
+- The JSON Schema documents the shape; the Dart validators additionally enforce
+  descriptor-level rules (tests for exactly the declared parts, path safety,
+  unique capability ids, contract requirement). Parity tests in
+  `modular/shell/modular_cli/test/src/schema/` keep required fields, known
+  fields, constants, part names, runtime values, and source unions aligned.
+  Update both schema and validator together and update the sketches in
+  `docs/MODULAR-TEMPLATE-PLAN.md` when a field changes.
 
 ## Scope boundary (P0)
 

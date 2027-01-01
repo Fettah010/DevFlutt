@@ -56,17 +56,18 @@ Rules:
 **Separate repositories, one composition.** Each package in a capability can live in its own Git repository or local folder. `modular.yaml` declares sources and pinned versions:
 
 ```yaml
+schemaVersion: 1
 composition: shop
 capabilities:
   - id: auth
     contract: { source: path, ref: capabilities/auth/contract, version: 1 }
-    frontend: { source: git, url: ..., ref: v1.2.0 }
+    frontend: { source: git, url: https://github.com/acme/auth_frontend.git, ref: v1.2.0 }
     backend:  { source: hosted, package: auth_rest, version: 1.0.0 }
   - id: catalog
     contract: { source: path, ref: capabilities/catalog/contract, version: 1 }
     frontend: { source: path, ref: capabilities/catalog/frontend, version: 1 }
-    backend:  { source: git, url: ..., ref: v0.8.0 }
-runtime: local-host
+    backend:  { source: git, url: https://github.com/acme/catalog_rest.git, ref: v0.8.0 }
+runtime: local-host          # in-process | local-host | remote
 ```
 
 `modular link` resolves the graph, generates registries and local `path:` overrides for development, and writes `module.lock` with checksums. A package can be copied out of this template and developed alone with `dart test` or `flutter test`; composition consumes its published version or git ref later.

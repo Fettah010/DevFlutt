@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devflutt.com/schemas/modular/modular.schema.json",
+  "title": "Modular composition descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "composition", "capabilities", "runtime"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "composition": { "$ref": "#/$defs/id" },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/capability" }
+    },
+    "runtime": { "$ref": "#/$defs/runtime" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "runtime": {
+      "enum": ["in-process", "local-host", "remote"]
+    },
+    "pathRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!(?:.*/)?\\.\\.?(?:/|$))[^/]+(?:/[^/]+)*$"
+    },
+    "gitUrl": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:\\S+|(?:https?|ssh|git|file)://\\S+)$"
+    },
+    "gitRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "packageName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "hostedVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "optionalVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pathSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "ref"],
+      "properties": {
+        "source": { "const": "path" },
+        "ref": { "$ref": "#/$defs/pathRef" },
+        "version": { "$ref": "#/$defs/optionalVersion" }
+      }
+    },
+    "gitSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "url", "ref"],
+      "properties": {
+        "source": { "const": "git" },
+        "url": { "$ref": "#/$defs/gitUrl" },
+        "ref": { "$ref": "#/$defs/gitRef" },
+        "version": { "$ref": "#/$defs/optionalVersion" }
+      }
+    },
+    "hostedSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "package", "version"],
+      "properties": {
+        "source": { "const": "hosted" },
+        "package": { "$ref": "#/$defs/packageName" },
+        "version": { "$ref": "#/$defs/hostedVersion" }
+      }
+    },
+    "partSource": {
+      "oneOf": [
+        { "$ref": "#/$defs/pathSource" },
+        { "$ref": "#/$defs/gitSource" },
+        { "$ref": "#/$defs/hostedSource" }
+      ]
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "contract"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "contract": { "$ref": "#/$defs/partSource" },
+        "frontend": { "$ref": "#/$defs/partSource" },
+        "backend": { "$ref": "#/$defs/partSource" }
+      }
+    }
+  }
+}

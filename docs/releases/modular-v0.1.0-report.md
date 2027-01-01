@@ -15,7 +15,7 @@ Pending.
 |---|---|---|---|
 | AC1 | `modular_core` pure-Dart package with `Result`, `AppError`, `Capability`, `Port`; tests pass; no Flutter/I/O/network imports | Verified at slice (21/21 tests, analyze clean, source-policy test); final V2 pending | E-001 |
 | AC2 | `capability.yaml` schema + validator with enumerated accept/reject matrix and parity test | Verified at slice (44-case matrix with listed==run self-check, 9 parity checks, model tests; 59/59 tests, 0 skipped; analyze/format clean); final V2 pending | E-002 |
-| AC3 | `modular.yaml` schema + validator with enumerated accept/reject matrix and parity test | Pending | — |
+| AC3 | `modular.yaml` schema + validator with enumerated accept/reject matrix and parity test | Verified at slice (63-case matrix with listed==run self-check incl. CRLF/Windows-path cases, 9 parity checks, model tests; 136/136 tests total in `modular_cli`, 0 skipped; analyze/format clean); final V2 pending | E-003 |
 | AC4 | L0 gate in local verify + CI with lockfile-enforced resolve, zero-test/skip guard, OSV/licence coverage, gate self-test | Pending | — |
 | AC5 | No `v1.0.0` surface modified; existing suites/CI jobs remain green | Pending | — |
 | AC6 | Docs, changelog, proposal sketch, report accurate and links resolve | Pending | — |
@@ -66,9 +66,31 @@ log: command output in session; modular/shell/modular_cli/pubspec.lock
 status: Verified
 ```
 
+```text
+[E-003] T03 | V1 | 2027-01-01 | commit: T03 slice on work/modular-v0.1.0 | tree: T03 files only
+cmd: dir modular/shell/modular_cli:
+     dart pub get --enforce-lockfile; dart format .;
+     dart format --output=none --set-exit-if-changed .; dart analyze --fatal-infos;
+     dart test
+env: Windows 11, PowerShell 7, Dart 3.13.7
+result: exit 0 - format 0 changed (15 files); analyze "No issues found!";
+        136/136 tests passed, 0 skipped (59 T02 + 77 T03).
+        composition matrix: 63 named cases (6 accept incl. CRLF, file/scp/ssh git URLs;
+        57 reject incl. Windows drive/backslash path cases, strict source unions,
+        duplicate ids, missing contract) with tearDownAll listed==run guard;
+        composition schema parity: 9 checks; model/aggregation: 4 tests;
+        matrix self-check: 1.
+log: command output in session; modular/schemas/modular.schema.json
+status: Verified
+```
+
 ## 5. Matrix coverage actually exercised (method, cases run, gaps)
 
-T02 `capability.yaml` matrix: 44 named cases (4 accept: full sketch, CRLF, contract+frontend, backend-only; 40 reject covering missing/unknown fields, schemaVersion, id/version, parts, ports/events, configKeys, permissions, tests-per-part, agent paths/budget, YAML syntax/duplicate keys/non-mapping). The test suite fails if listed cases != executed cases. Schema↔validator parity: 9 checks. Gaps: composition graph (P1, intentionally out of P0 scope).
+T02 `capability.yaml` matrix: 44 named cases (4 accept: full sketch, CRLF, contract+frontend, backend-only; 40 reject covering missing/unknown fields, schemaVersion, id/version, parts, ports/events, configKeys, permissions, tests-per-part, agent paths/budget, YAML syntax/duplicate keys/non-mapping). The test suite fails if listed cases != executed cases. Schema↔validator parity: 9 checks.
+
+T03 `modular.yaml` matrix: 63 named cases (6 accept: full sketch, CRLF, hosted prerelease, git file URL, ssh URL with port, contract+backend without frontend; 57 reject covering missing/unknown fields, schemaVersion, composition/runtime, capabilities list/id/contract, all `path`/`git`/`hosted` source union violations, Windows drive/backslash path cases, duplicate ids, invalid YAML/duplicate keys). Listed==run guard enforced. Schema↔validator parity: 9 checks.
+
+Gaps: cross-capability graph/port negotiation and source resolution (P1, intentionally out of P0 scope).
 
 ## 6. Performance and size (hardware labelled: real vs proxy)
 
@@ -90,7 +112,7 @@ Pending. Post-P0 documentation decision: promote `docs/MODULAR-TEMPLATE-PLAN.md`
 
 | Channel | Required? | Artifact/version/hash | Verification | Remote status/URL | Blocker / owner action |
 |---|---|---|---|---|---|
-| Local commit / pushed branch | Yes | `work/modular-v0.1.0` (T01 `0c23931`) | T01 verified (E-001); T02 committed locally | Pushed through T01; T02 push pending | - |
+| Local commit / pushed branch | Yes | `work/modular-v0.1.0` (T01 `0c23931`, T02 `34d3f39`) | T01/T02 verified (E-001/E-002); T03 committed locally | Pushed through T01; T02/T03 push pending | - |
 | Pull request | Yes (draft after first green slice) | Draft PR #15 | Open draft, base `main`, head `work/modular-v0.1.0` | https://github.com/Fettah010/DevFlutt/pull/15 | - |
 | Git tag / GitHub Release | No (P0) | — | — | N/A — no tag or release in P0 | — |
 | Template flag | No change | `isTemplate: true` from `v1.0.0` | Not re-probed for P0 | https://github.com/Fettah010/DevFlutt | — |

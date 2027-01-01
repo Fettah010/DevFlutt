@@ -84,6 +84,73 @@ jobs:
         working-directory: tool/ftemplate_cli
         run: dart test
 
+  modular:
+    name: Modular L0 gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Resolve modular_core dependencies
+        working-directory: modular/core/modular_core
+        run: dart pub get --enforce-lockfile
+
+      - name: Check modular_core formatting
+        working-directory: modular/core/modular_core
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze modular_core
+        working-directory: modular/core/modular_core
+        run: dart analyze --fatal-infos
+
+      - name: Run modular_core tests
+        working-directory: modular/core/modular_core
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/verify-logs"
+          dart test --reporter=json > "$GITHUB_WORKSPACE/build/verify-logs/modular_core_test_events.json"
+          dart "$GITHUB_WORKSPACE/modular/shell/modular_cli/tool/check_test_results.dart" \
+            "$GITHUB_WORKSPACE/build/verify-logs/modular_core_test_events.json"
+
+      - name: Resolve modular_cli dependencies
+        working-directory: modular/shell/modular_cli
+        run: dart pub get --enforce-lockfile
+
+      - name: Check modular_core dependency policy
+        working-directory: modular/shell/modular_cli
+        run: dart run tool/check_core_dependencies.dart
+
+      - name: Check modular_cli formatting
+        working-directory: modular/shell/modular_cli
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze modular_cli
+        working-directory: modular/shell/modular_cli
+        run: dart analyze --fatal-infos
+
+      - name: Run modular_cli tests
+        working-directory: modular/shell/modular_cli
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/verify-logs"
+          dart test --reporter=json > "$GITHUB_WORKSPACE/build/verify-logs/modular_cli_test_events.json"
+          dart tool/check_test_results.dart "$GITHUB_WORKSPACE/build/verify-logs/modular_cli_test_events.json"
+
+      - name: Upload modular test logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: modular-test-logs
+          path: build/verify-logs/modular_*_test_events.json
+          if-no-files-found: ignore
+
   generated-project-matrix:
     name: Validate generated-project matrix
     runs-on: ubuntu-latest
@@ -398,6 +465,8 @@ jobs:
             --lockfile=pubspec.lock \
             --lockfile=tool/ftemplate_cli/pubspec.lock \
             --lockfile=tool/module_dependency_audit/pubspec.lock \
+            --lockfile=modular/core/modular_core/pubspec.lock \
+            --lockfile=modular/shell/modular_cli/pubspec.lock \
             --format=json > build/verify-logs/osv-scanner.json
           cat build/verify-logs/osv-scanner.json
 
@@ -433,6 +502,14 @@ jobs:
       - name: Resolve optional module dependency audit graph
         working-directory: tool/module_dependency_audit
         run: flutter pub get --enforce-lockfile
+
+      - name: Resolve modular_core dependencies
+        working-directory: modular/core/modular_core
+        run: dart pub get --enforce-lockfile
+
+      - name: Resolve modular_cli dependencies
+        working-directory: modular/shell/modular_cli
+        run: dart pub get --enforce-lockfile
 
       - name: Check the third-party notices
         run: dart run tool/ftemplate_cli/tool/license_inventory.dart --check

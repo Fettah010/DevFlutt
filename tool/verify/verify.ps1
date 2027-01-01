@@ -46,6 +46,9 @@ function Invoke-Check {
 
 $GeneratorDir = Join-Path $ProjectRoot 'tool/ftemplate_cli'
 $ModuleDependencyAuditDir = Join-Path $ProjectRoot 'tool/module_dependency_audit'
+$ModularCoreDir = Join-Path $ProjectRoot 'modular/core/modular_core'
+$ModularCliDir = Join-Path $ProjectRoot 'modular/shell/modular_cli'
+$ModularTestGuard = Join-Path $ModularCliDir 'tool/check_test_results.dart'
 $SecurityToolsDir = Join-Path $env:LOCALAPPDATA 'DevFlutt/security-tools/bin'
 
 function Resolve-SecurityTool {
@@ -75,6 +78,19 @@ Invoke-Check -Name 'generator_test' -Command 'dart' -Arguments @('test') -Workin
 
 Invoke-Check -Name 'module_dependency_audit_pub_get' -Command 'flutter' -Arguments @('pub', 'get', '--enforce-lockfile') -WorkingDirectory $ModuleDependencyAuditDir
 
+Invoke-Check -Name 'modular_core_pub_get' -Command 'dart' -Arguments @('pub', 'get', '--enforce-lockfile') -WorkingDirectory $ModularCoreDir
+Invoke-Check -Name 'modular_core_format' -Command 'dart' -Arguments @('format', '--output=none', '--set-exit-if-changed', '.') -WorkingDirectory $ModularCoreDir
+Invoke-Check -Name 'modular_core_analyze' -Command 'dart' -Arguments @('analyze', '--fatal-infos') -WorkingDirectory $ModularCoreDir
+Invoke-Check -Name 'modular_core_test' -Command 'dart' -Arguments @('test', '--reporter=json') -WorkingDirectory $ModularCoreDir
+Invoke-Check -Name 'modular_core_test_guard' -Command 'dart' -Arguments @($ModularTestGuard, (Join-Path $LogDir 'modular_core_test.log')) -WorkingDirectory $ModularCoreDir
+
+Invoke-Check -Name 'modular_cli_pub_get' -Command 'dart' -Arguments @('pub', 'get', '--enforce-lockfile') -WorkingDirectory $ModularCliDir
+Invoke-Check -Name 'modular_core_policy' -Command 'dart' -Arguments @('run', 'tool/check_core_dependencies.dart') -WorkingDirectory $ModularCliDir
+Invoke-Check -Name 'modular_cli_format' -Command 'dart' -Arguments @('format', '--output=none', '--set-exit-if-changed', '.') -WorkingDirectory $ModularCliDir
+Invoke-Check -Name 'modular_cli_analyze' -Command 'dart' -Arguments @('analyze', '--fatal-infos') -WorkingDirectory $ModularCliDir
+Invoke-Check -Name 'modular_cli_test' -Command 'dart' -Arguments @('test', '--reporter=json') -WorkingDirectory $ModularCliDir
+Invoke-Check -Name 'modular_cli_test_guard' -Command 'dart' -Arguments @($ModularTestGuard, (Join-Path $LogDir 'modular_cli_test.log')) -WorkingDirectory $ModularCliDir
+
 Invoke-Check -Name 'license_inventory' -Command 'dart' -Arguments @('run', 'tool/ftemplate_cli/tool/license_inventory.dart', '--check')
 
 $Gitleaks = Resolve-SecurityTool -Name 'gitleaks'
@@ -90,8 +106,8 @@ $OsvScanner = Resolve-SecurityTool -Name 'osv-scanner'
 if ($OsvScanner) {
     $OsvReport = Join-Path $LogDir 'osv-scanner.json'
     $OsvLog = Join-Path $LogDir 'dependency_audit.log'
-    Write-Host "==> dependency_audit`: osv-scanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock --lockfile tool/module_dependency_audit/pubspec.lock --format json --output-file $OsvReport"
-    & $OsvScanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock --lockfile tool/module_dependency_audit/pubspec.lock --format json --output-file $OsvReport 1> $null 2> $OsvLog
+    Write-Host "==> dependency_audit`: osv-scanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock --lockfile tool/module_dependency_audit/pubspec.lock --lockfile modular/core/modular_core/pubspec.lock --lockfile modular/shell/modular_cli/pubspec.lock --format json --output-file $OsvReport"
+    & $OsvScanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock --lockfile tool/module_dependency_audit/pubspec.lock --lockfile modular/core/modular_core/pubspec.lock --lockfile modular/shell/modular_cli/pubspec.lock --format json --output-file $OsvReport 1> $null 2> $OsvLog
     $OsvExitCode = $LASTEXITCODE
     if ($OsvExitCode -eq 0) {
         Write-Host '    PASS'

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modular Template: Full Connection Graph</title>
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --ink: #1c2320;
+      --muted: #56615b;
+      --line: #c9c3b6;
+      --surface: #fbf9f4;
+      --accent: #b9502a;
+      --radius: 5px;
+      --font-sans: "Segoe UI", system-ui, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: "Cascadia Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); line-height: 1.5; }
+    a, button, input, select { cursor: pointer; }
+    a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 20px 32px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px 32px;
+    }
+    .brand { flex: 1 1 340px; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 600; line-height: 1.15; margin: 0 0 6px; }
+    .dek { margin: 0; color: var(--muted); max-width: 66ch; font-size: 0.94rem; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a { text-decoration: none; border: 1px solid var(--line); padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; background: var(--surface); font-size: 0.92rem; }
+    nav a[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+
+    main { padding: 20px 32px 40px; max-width: 1500px; margin: 0 auto; }
+    h2 { font-family: var(--font-serif); font-size: 1.16rem; font-weight: 600; margin: 0 0 4px; }
+    h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 14px 0 6px; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.85rem; color: var(--muted); }
+    input[type="search"], select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+    input[type="search"] { min-width: 210px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #capToggles button[aria-pressed="true"] { border-color: var(--line); color: var(--ink); font-weight: 400; background: var(--paper); }
+    button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-height: 44px; padding: 8px 12px; transition: border-color 120ms ease, background-color 120ms ease; }
+    button:hover:not(:disabled) { border-color: var(--ink); background: #fff; }
+    button:active:not(:disabled) { background: #eae5da; }
+    button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; font-size: 0.84rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { display: inline-block; width: 28px; border-top: 2px solid var(--muted); }
+    .swatch.dashed { border-top-style: dashed; }
+    .swatch.dotted { border-top-style: dotted; }
+
+    .summary { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); }
+    .summary strong { color: var(--ink); font-family: var(--font-mono); }
+
+    .diagram-wrap {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .diagram-hint { display: none; margin: 0 0 10px; color: var(--muted); font-size: 0.82rem; }
+    .canvas {
+      position: relative;
+      width: 1160px;
+      height: 840px;
+      flex: none;
+    }
+    #edgeLayer { position: absolute; inset: 0; width: 1160px; height: 840px; pointer-events: none; }
+    #edgeLayer line { stroke: var(--muted); stroke-width: 1.5; opacity: 0.55; pointer-events: stroke; }
+    #edgeLayer line.event { stroke-dasharray: 6 4; }
+    #edgeLayer line.wiring { stroke-dasharray: 2 4; }
+    #edgeLayer line.active { stroke: var(--accent); stroke-width: 2.6; opacity: 1; }
+    #edgeLayer line.dim { opacity: 0.12; }
+
+    .band {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--paper);
+      overflow: hidden;
+    }
+    .node .id { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
+    .node .role { font-size: 0.71rem; color: var(--muted); line-height: 1.2; }
+    .node.kind-contract { border-style: solid; background: var(--surface); }
+    .node.kind-frontend, .node.kind-backend { background: var(--ink); color: var(--paper); }
+    .node.kind-frontend .role, .node.kind-backend .role { color: #d5d1c7; }
+    .node.kind-infra { border-style: dashed; border-color: var(--muted); }
+    .node.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+    .node.is-neighbor { border-color: var(--accent); }
+    .node.is-off { opacity: 0.35; border-style: dashed; }
+    .node.is-dim { opacity: 0.28; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; margin-top: 20px; align-items: start; }
+    .panel { border: 1px solid var(--line); background: var(--surface); padding: 18px 20px; }
+    .inspector { min-height: 330px; }
+    .inspector p { margin: 0 0 10px; font-size: 0.92rem; }
+    .kv { margin: 0; padding-left: 18px; font-family: var(--font-mono); font-size: 0.78rem; }
+    .kv li { margin-bottom: 3px; }
+    .cmd { display: block; font-family: var(--font-mono); font-size: 0.8rem; background: var(--paper); border: 1px solid var(--line); padding: 8px 10px; margin-top: 6px; }
+    .state { border: 1px dashed var(--line); padding: 20px; color: var(--muted); background: var(--paper); }
+    .state strong { color: var(--ink); display: block; margin-bottom: 4px; }
+
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 22px; align-items: start; }
+    .ladder, .transports { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .level, .transport { width: 100%; text-align: left; }
+    .level { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center; }
+    .lv { font-family: var(--font-mono); color: var(--muted); }
+    .desc small, .transport span { color: var(--muted); }
+    .transport strong { display: block; font-size: 0.94rem; }
+    .detail { margin-top: 12px; border: 1px solid var(--line); background: var(--paper); padding: 12px 14px; font-size: 0.88rem; }
+    .detail ul { margin: 8px 0 0; padding-left: 18px; font-family: var(--font-mono); font-size: 0.78rem; }
+
+    footer { border-top: 1px solid var(--line); padding: 18px 32px 28px; color: var(--muted); font-size: 0.86rem; display: flex; flex-wrap: wrap; gap: 10px 28px; }
+    footer p { margin: 0; }
+
+    @media (max-width: 980px) {
+      header, main, footer { padding-left: 18px; padding-right: 18px; }
+      .workspace, .split { grid-template-columns: 1fr; }
+      .diagram-hint { display: block; }
+      .level { grid-template-columns: 36px 1fr; }
+      .level .target { grid-column: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Modular connection graph</h1>
+      <p class="dek">Every package in the proposed modular template and the real edges between them: port contracts, typed event topics, shared utilities, generated registries, and the two runtime hosts.</p>
+    </div>
+    <nav aria-label="Page sections">
+      <a href="#graph" aria-current="page">Graph</a>
+      <a href="#ladder">Context ladder</a>
+      <a href="#host">Runtime host</a>
+      <a href="../MODULAR-TEMPLATE-PLAN.md">Plan document</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="field">
+        <label for="filter">Highlight package or port</label>
+        <input id="filter" type="search" placeholder="For example AuthPort or cart" autocomplete="off">
+      </div>
+      <div class="actions" id="capToggles"></div>
+      <div class="actions">
+        <button type="button" id="starter">Starter composition</button>
+        <button type="button" id="unplug">Unplug all</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="legend" aria-label="Edge types">
+      <span><i class="swatch"></i> Port contract or implementation</span>
+      <span><i class="swatch dashed"></i> Typed event topic</span>
+      <span><i class="swatch dotted"></i> Runtime or generated wiring</span>
+    </div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+
+    <section id="graph" aria-label="Full module connection graph">
+      <div class="diagram-wrap">
+        <p class="diagram-hint">Scroll the diagram horizontally to inspect all lanes.</p>
+        <div class="canvas" id="canvas">
+          <svg id="edgeLayer" viewBox="0 0 1160 840" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#56615b"></path>
+              </marker>
+              <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#b9502a"></path>
+              </marker>
+            </defs>
+            <g id="edgeLines"></g>
+          </svg>
+          <div class="band" style="left:40px;top:8px">Composition</div>
+          <div class="band" style="left:250px;top:8px">Core and shared</div>
+          <div class="band" style="left:460px;top:8px">Capability contracts</div>
+          <div class="band" style="left:720px;top:8px">Frontend / backend</div>
+          <div class="band" style="left:980px;top:8px">Runtime hosts</div>
+          <div id="nodeLayer"></div>
+        </div>
+        <div class="state" id="graphState" hidden></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" id="ladder" aria-label="Agent context ladder">
+        <h2>Agent context ladder</h2>
+        <p class="sub">Proposed entry sets and line targets, not measured token savings. Calibration happens in phase P3.</p>
+        <div class="ladder" id="ladderList"></div>
+        <div class="detail" id="ladderDetail"></div>
+      </section>
+      <section class="panel" id="host" aria-label="Runtime host transports">
+        <h2>Runtime host</h2>
+        <p class="sub">The same capability contract runs in three transports. Switching transport changes the composition manifest, not frontend code.</p>
+        <div class="transports" id="transports"></div>
+        <div class="detail" id="transportDetail"></div>
+        <aside class="inspector panel" id="inspector" aria-label="Selected package details" aria-live="polite" style="margin-top:20px;padding:14px"></aside>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Measured DevFlutt v1.0.0 baseline: 185 brick templates, 154 Dart templates, 12,687 template lines, 35 central generation flags, 27 module manifests.</p>
+    <p><a href="../MODULAR-TEMPLATE-PLAN.md">Full design and delivery plan</a></p>
+  </footer>
+
+  <noscript>
+    <p class="state">JavaScript is required for the interactive graph. The written design is in <a href="../MODULAR-TEMPLATE-PLAN.md">MODULAR-TEMPLATE-PLAN.md</a>.</p>
+  </noscript>
+
+  <script>
+    "use strict";
+
+    const nodes = [
+      { id: "yaml", label: "modular.yaml", role: "composition", kind: "infra", x: 40, y: 40, w: 170, h: 56, cap: null, detail: "Single selection of active capabilities, part versions, and sources (path, git, hosted)." },
+      { id: "cli", label: "modular_cli", role: "link, context, impact", kind: "infra", x: 40, y: 140, w: 170, h: 56, cap: null, detail: "Validates the graph, generates registries, and reports exact agent context and impact scope." },
+      { id: "generated", label: "generated/", role: "registries", kind: "infra", x: 40, y: 240, w: 170, h: 64, cap: null, detail: "CLI-owned capability_registry.dart, event_topics.dart, native_manifest.dart. No timestamps or host paths." },
+
+      { id: "core", label: "core", role: "Result, Port, Error", kind: "infra", x: 250, y: 40, w: 170, h: 56, cap: null, detail: "Universal primitives only. No business logic." },
+      { id: "logging", label: "logging", role: "LoggerPort", kind: "shared", x: 250, y: 130, w: 170, h: 50, cap: null, detail: "Redacting logger used by backend and shared packages." },
+      { id: "config", label: "config", role: "ConfigPort", kind: "shared", x: 250, y: 205, w: 170, h: 50, cap: null, detail: "Typed startup configuration, validated before launch." },
+      { id: "http_client", label: "http_client", role: "HttpClientPort", kind: "shared", x: 250, y: 280, w: 170, h: 50, cap: null, detail: "Timeouts, cancellation, typed errors, bounded idempotent retry." },
+      { id: "secure_storage", label: "secure_storage", role: "SecureStorePort", kind: "shared", x: 250, y: 355, w: 170, h: 50, cap: null, detail: "Secure key-value port with platform and in-memory implementations." },
+
+      { id: "auth_contract", label: "auth/contract", role: "AuthPort@1, events", kind: "contract", x: 460, y: 40, w: 200, h: 56, cap: "auth", detail: "Versioned auth port, typed session errors, session events." },
+      { id: "catalog_contract", label: "catalog/contract", role: "CatalogPort@1", kind: "contract", x: 460, y: 140, w: 200, h: 56, cap: "catalog", detail: "Product list and detail contract." },
+      { id: "cart_contract", label: "cart/contract", role: "CartPort@1, events", kind: "contract", x: 460, y: 240, w: 200, h: 56, cap: "cart", detail: "Cart and server-authoritative checkout port, cart.changed@1 topic." },
+      { id: "settings_contract", label: "settings/contract", role: "SettingsPort@1", kind: "contract", x: 460, y: 340, w: 200, h: 56, cap: "settings", detail: "Non-sensitive preferences and theme contract." },
+      { id: "notifications_contract", label: "notifications/contract", role: "NotifyPort@1", kind: "contract", x: 460, y: 440, w: 200, h: 56, cap: "notifications", detail: "Headless notification port." },
+
+      { id: "auth_frontend", label: "auth/frontend", role: "Flutter package", kind: "frontend", x: 720, y: 40, w: 190, h: 56, cap: "auth", detail: "Sign-in and session views. Depends on AuthPort only." },
+      { id: "catalog_frontend", label: "catalog/frontend", role: "Flutter package", kind: "frontend", x: 720, y: 140, w: 190, h: 56, cap: "catalog", detail: "Catalog list and detail widgets." },
+      { id: "cart_frontend", label: "cart/frontend", role: "Flutter package", kind: "frontend", x: 720, y: 240, w: 190, h: 56, cap: "cart", detail: "Cart controls and checkout states with display estimates." },
+      { id: "settings_frontend", label: "settings/frontend", role: "Flutter package", kind: "frontend", x: 720, y: 340, w: 190, h: 56, cap: "settings", detail: "Preferences and theme controls. No backend part." },
+
+      { id: "auth_backend", label: "auth/backend", role: "Pure Dart", kind: "backend", x: 720, y: 460, w: 190, h: 56, cap: "auth", detail: "REST and JWT implementation of AuthPort. Runs in-process, local process, or remote." },
+      { id: "catalog_backend", label: "catalog/backend", role: "Pure Dart", kind: "backend", x: 720, y: 550, w: 190, h: 56, cap: "catalog", detail: "Typed catalog client behind CatalogPort." },
+      { id: "cart_backend", label: "cart/backend", role: "Pure Dart", kind: "backend", x: 720, y: 640, w: 190, h: 56, cap: "cart", detail: "Cart and checkout implementation. Consumes CatalogPort and session events." },
+      { id: "notifications_backend", label: "notifications/backend", role: "Pure Dart", kind: "backend", x: 720, y: 730, w: 190, h: 56, cap: "notifications", detail: "Local notification adapter. Consumes cart.changed@1 event topic." },
+
+      { id: "shell", label: "modular_shell", role: "Flutter host", kind: "host", x: 980, y: 180, w: 160, h: 60, cap: null, detail: "Minimal Flutter host: boot, router host, registry bootstrap." },
+      { id: "host", label: "modular_host", role: "Dart host", kind: "host", x: 980, y: 620, w: 160, h: 60, cap: null, detail: "Pure Dart backend host: in-process, local process, or remote adapter." }
+    ];
+
+    const edges = [
+      ["yaml", "cli", "modular.yaml", "wiring"],
+      ["cli", "generated", "link writes", "wiring"],
+      ["generated", "shell", "capability_registry.dart", "wiring"],
+      ["generated", "host", "endpoints", "wiring"],
+
+      ["core", "logging", "Result, AppError", "wiring"],
+      ["core", "config", "Result, AppError", "wiring"],
+      ["core", "http_client", "Result, AppError", "wiring"],
+      ["logging", "http_client", "LoggerPort", "port"],
+      ["core", "secure_storage", "Result, AppError", "wiring"],
+
+      ["core", "auth_contract", "Port, AppError", "wiring"],
+      ["core", "catalog_contract", "Port, AppError", "wiring"],
+      ["core", "cart_contract", "Port, AppError", "wiring"],
+      ["core", "settings_contract", "Port, AppError", "wiring"],
+      ["core", "notifications_contract", "Port, AppError", "wiring"],
+
+      ["auth_contract", "auth_frontend", "AuthPort@1", "port"],
+      ["catalog_contract", "catalog_frontend", "CatalogPort@1", "port"],
+      ["cart_contract", "cart_frontend", "CartPort@1", "port"],
+      ["settings_contract", "settings_frontend", "SettingsPort@1", "port"],
+
+      ["auth_backend", "auth_contract", "implements AuthPort@1", "port"],
+      ["catalog_backend", "catalog_contract", "implements CatalogPort@1", "port"],
+      ["cart_backend", "cart_contract", "implements CartPort@1", "port"],
+      ["notifications_backend", "notifications_contract", "implements NotifyPort@1", "port"],
+
+      ["auth_backend", "http_client", "HttpClientPort@1", "port"],
+      ["auth_backend", "secure_storage", "SecureStorePort@1", "port"],
+      ["catalog_backend", "http_client", "HttpClientPort@1", "port"],
+      ["cart_backend", "http_client", "HttpClientPort@1", "port"],
+      ["cart_backend", "catalog_contract", "CatalogPort@1 via contract", "port"],
+      ["notifications_backend", "config", "ConfigPort@1", "port"],
+
+      ["auth_contract", "cart_backend", "session.signed_out@1", "event"],
+      ["cart_contract", "notifications_backend", "cart.changed@1", "event"],
+
+      ["host", "auth_backend", "runs", "wiring"],
+      ["host", "catalog_backend", "runs", "wiring"],
+      ["host", "cart_backend", "runs", "wiring"],
+      ["host", "notifications_backend", "runs", "wiring"]
+    ].map(([from, to, label, type]) => ({ from, to, label, type }));
+
+    const ladder = [
+      { id: "L0", name: "Index", cmd: "modular graph --json", target: "Choose where to look", budget: "short JSON",
+        files: ["AGENT-INDEX.md", "capability IDs", "part versions", "port IDs"] },
+      { id: "L1", name: "Capability", cmd: "modular context auth --json", target: "Understand the boundary", budget: "proposed <= 400 lines",
+        files: ["capabilities/auth/capability.yaml", "capabilities/auth/AGENT.md", "contract/lib public barrel", "exact path and byte counts"] },
+      { id: "L2", name: "Package", cmd: "modular context auth/backend --json", target: "Implement one slice", budget: "proposed <= 900 lines",
+        files: ["auth/backend/pubspec.yaml", "auth/backend/lib", "auth/backend/test", "auth/contract/lib public barrel only"] },
+      { id: "L3", name: "Impact", cmd: "modular impact <file> --json", target: "Verify without full suite", budget: "command plus test paths",
+        files: ["direct dependents", "affected capability tests", "registry regeneration check", "absence test"] }
+    ];
+
+    const transports = [
+      { id: "inprocess", name: "In-process", desc: "Backend linked into app tests with in-memory fakes.", cmd: "modular host --transport in-process --capability auth", files: ["capabilities/auth/backend", "in-memory HttpClientPort", "no network, no credentials"] },
+      { id: "local", name: "Local process", desc: "Pure Dart host runs the backend as a separate local process.", cmd: "dart run shell/modular_host/lib/main.dart --capability auth", files: ["shell/modular_host", "local endpoint from modular.yaml", "same AuthPort contract"] },
+      { id: "remote", name: "Remote endpoint", desc: "Frontend binds Remote<AuthPort> to a deployed service. Frontend source unchanged.", cmd: "modular link --transport remote --set AUTH_BASE_URL", files: ["generated/capability_registry.dart", "Remote<AuthPort> adapter", "HTTPS endpoint in composition"] }
+    ];
+
+    const capNames = ["auth", "catalog", "cart", "settings", "notifications"];
+    const capEnabled = new Map(capNames.map(id => [id, true]));
+    let selectedId = "auth_backend";
+    let filterText = "";
+    let selectedLevel = "L1";
+    let selectedTransport = "inprocess";
+
+    const nodeLayer = document.getElementById("nodeLayer");
+    const edgeLines = document.getElementById("edgeLines");
+    const inspector = document.getElementById("inspector");
+    const summary = document.getElementById("summary");
+    const capToggles = document.getElementById("capToggles");
+    const graphState = document.getElementById("graphState");
+    const filterInput = document.getElementById("filter");
+
+    function byId(id) { return nodes.find(n => n.id === id); }
+    function isNodeOff(n) { return n.cap && !capEnabled.get(n.cap); }
+    function isEdgeOff(e) { return isNodeOff(byId(e.from)) || isNodeOff(byId(e.to)); }
+    function matches(n) {
+      if (!filterText) return true;
+      const q = filterText.toLowerCase();
+      if (n.label.toLowerCase().includes(q) || n.role.toLowerCase().includes(q)) return true;
+      return edges.some(e => (e.from === n.id || e.to === n.id) && e.label.toLowerCase().includes(q));
+    }
+
+    function anchor(from, to) {
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        return dx >= 0
+          ? { x1: from.x + from.w, y1: from.y + from.h / 2, x2: to.x, y2: to.y + to.h / 2 }
+          : { x1: from.x, y1: from.y + from.h / 2, x2: to.x + to.w, y2: to.y + to.h / 2 };
+      }
+      return dy >= 0
+        ? { x1: from.x + from.w / 2, y1: from.y + from.h, x2: to.x + to.w / 2, y2: to.y }
+        : { x1: from.x + from.w / 2, y1: from.y, x2: to.x + to.w / 2, y2: to.y + to.h };
+    }
+
+    function renderEdges() {
+      edgeLines.replaceChildren();
+      const ns = "http://www.w3.org/2000/svg";
+      const incident = new Set();
+      for (const e of edges) if (e.from === selectedId || e.to === selectedId) incident.add(e);
+      for (const e of edges) {
+        if (isEdgeOff(e)) continue;
+        const a = anchor(byId(e.from), byId(e.to));
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", a.x1); line.setAttribute("y1", a.y1);
+        line.setAttribute("x2", a.x2); line.setAttribute("y2", a.y2);
+        line.setAttribute("class", e.type + (incident.has(e) ? " active" : (filterText && !incident.has(e) ? " dim" : "")));
+        line.setAttribute("marker-end", incident.has(e) ? "url(#arrowAccent)" : "url(#arrow)");
+        const tip = document.createElementNS(ns, "title");
+        tip.textContent = byId(e.from).label + " to " + byId(e.to).label + ": " + e.label;
+        line.append(tip);
+        edgeLines.append(line);
+      }
+    }
+
+    function renderNodes() {
+      nodeLayer.replaceChildren();
+      const neighbors = new Set([selectedId]);
+      for (const e of edges) {
+        if (e.from === selectedId) neighbors.add(e.to);
+        if (e.to === selectedId) neighbors.add(e.from);
+      }
+      for (const n of nodes) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.id = n.id;
+        btn.className = "node kind-" + n.kind +
+          (n.id === selectedId ? " is-selected" : "") +
+          (neighbors.has(n.id) && n.id !== selectedId ? " is-neighbor" : "") +
+          (isNodeOff(n) ? " is-off" : "") +
+          (filterText && !matches(n) && !neighbors.has(n.id) ? " is-dim" : "");
+        btn.style.left = n.x + "px";
+        btn.style.top = n.y + "px";
+        btn.style.width = n.w + "px";
+        btn.style.height = n.h + "px";
+        btn.setAttribute("aria-pressed", n.id === selectedId ? "true" : "false");
+        btn.setAttribute("aria-label", n.label + ", " + n.role + (isNodeOff(n) ? ", unplugged" : ""));
+        const title = document.createElement("span");
+        title.className = "id";
+        title.textContent = n.label;
+        const role = document.createElement("span");
+        role.className = "role";
+        role.textContent = n.role;
+        btn.append(title, role);
+        nodeLayer.append(btn);
+      }
+    }
+
+    function renderCapToggles() {
+      capToggles.replaceChildren();
+      for (const cap of capNames) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cap;
+        btn.setAttribute("aria-pressed", capEnabled.get(cap) ? "true" : "false");
+        btn.setAttribute("aria-label", "Toggle capability " + cap);
+        btn.addEventListener("click", () => { capEnabled.set(cap, !capEnabled.get(cap)); renderAll(); });
+        capToggles.append(btn);
+      }
+    }
+
+    function renderInspector() {
+      const n = byId(selectedId);
+      inspector.replaceChildren();
+      if (!n) return;
+      const h = document.createElement("h2");
+      h.textContent = n.label;
+      const tag = document.createElement("span");
+      tag.className = "capsule-id";
+      tag.textContent = n.kind + " / " + n.role;
+      const p = document.createElement("p");
+      p.textContent = n.detail;
+      inspector.append(h, tag, p);
+
+      const out = edges.filter(e => e.from === n.id && !isEdgeOff(e));
+      const inc = edges.filter(e => e.to === n.id && !isEdgeOff(e));
+      function block(title, list, dir) {
+        const t = document.createElement("h3");
+        t.textContent = title;
+        const ul = document.createElement("ul");
+        ul.className = "kv";
+        if (!list.length) { const li = document.createElement("li"); li.textContent = "none"; ul.append(li); }
+        for (const e of list) {
+          const li = document.createElement("li");
+          li.textContent = (dir === "out" ? byId(e.to).label : byId(e.from).label) + " : " + e.label;
+          ul.append(li);
+        }
+        inspector.append(t, ul);
+      }
+      block("Outgoing connections", out, "out");
+      block("Incoming connections", inc, "in");
+      const t = document.createElement("h3");
+      t.textContent = "Inspect with CLI";
+      const cmd = document.createElement("code");
+      cmd.className = "cmd";
+      cmd.textContent = "modular context " + n.label + " --json";
+      inspector.append(t, cmd);
+    }
+
+    function renderSummary() {
+      const onCaps = capNames.filter(c => capEnabled.get(c)).length;
+      const onNodes = nodes.filter(n => !isNodeOff(n)).length;
+      const onEdges = edges.filter(e => !isEdgeOff(e)).length;
+      summary.replaceChildren();
+      for (const [label, value] of [
+        ["Active capabilities", onCaps + " of " + capNames.length],
+        ["Visible packages", onNodes + " of " + nodes.length],
+        ["Active connections", String(onEdges)]
+      ]) {
+        const span = document.createElement("span");
+        span.textContent = label + ": ";
+        const strong = document.createElement("strong");
+        strong.textContent = value;
+        span.append(strong);
+        summary.append(span);
+      }
+      if (onCaps === 0) {
+        graphState.hidden = false;
+        graphState.innerHTML = "<strong>No capability plugged in</strong>Use Starter composition or Reset to restore packages and connections.";
+      } else {
+        graphState.hidden = true;
+        graphState.innerHTML = "";
+      }
+    }
+
+    function renderLadder() {
+      const list = document.getElementById("ladderList");
+      list.replaceChildren();
+      for (const item of ladder) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "level";
+        btn.setAttribute("aria-pressed", selectedLevel === item.id ? "true" : "false");
+        const lv = document.createElement("span"); lv.className = "lv"; lv.textContent = item.id;
+        const desc = document.createElement("span"); desc.className = "desc";
+        desc.textContent = item.name + "  ";
+        const small = document.createElement("small"); small.textContent = item.target; desc.append(small);
+        const target = document.createElement("span"); target.className = "target"; target.textContent = item.budget;
+        btn.append(lv, desc, target);
+        btn.addEventListener("click", () => { selectedLevel = item.id; renderLadder(); });
+        list.append(btn);
+      }
+      const chosen = ladder.find(l => l.id === selectedLevel);
+      const detail = document.getElementById("ladderDetail");
+      detail.replaceChildren();
+      const cmd = document.createElement("code"); cmd.className = "cmd"; cmd.textContent = chosen.cmd;
+      const p = document.createElement("p"); p.textContent = "Loads: " + chosen.target + ". Budget: " + chosen.budget + ".";
+      const ul = document.createElement("ul");
+      for (const f of chosen.files) { const li = document.createElement("li"); li.textContent = f; ul.append(li); }
+      detail.append(cmd, p, ul);
+    }
+
+    function renderTransports() {
+      const list = document.getElementById("transports");
+      list.replaceChildren();
+      for (const tr of transports) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "transport";
+        btn.setAttribute("aria-pressed", selectedTransport === tr.id ? "true" : "false");
+        const strong = document.createElement("strong"); strong.textContent = tr.name;
+        const span = document.createElement("span"); span.textContent = tr.desc;
+        btn.append(strong, span);
+        btn.addEventListener("click", () => { selectedTransport = tr.id; renderTransports(); });
+        list.append(btn);
+      }
+      const chosen = transports.find(t => t.id === selectedTransport);
+      const detail = document.getElementById("transportDetail");
+      detail.replaceChildren();
+      const cmd = document.createElement("code"); cmd.className = "cmd"; cmd.textContent = chosen.cmd;
+      const ul = document.createElement("ul");
+      for (const f of chosen.files) { const li = document.createElement("li"); li.textContent = f; ul.append(li); }
+      detail.append(cmd, ul);
+    }
+
+    function renderAll() { renderEdges(); renderNodes(); renderCapToggles(); renderInspector(); renderSummary(); }
+
+    nodeLayer.addEventListener("click", event => {
+      const btn = event.target.closest("button.node");
+      if (!btn) return;
+      selectedId = btn.dataset.id;
+      renderAll();
+    });
+    filterInput.addEventListener("input", () => { filterText = filterInput.value.trim(); renderAll(); });
+    document.getElementById("starter").addEventListener("click", () => {
+      for (const cap of capNames) capEnabled.set(cap, ["auth", "catalog", "cart"].includes(cap));
+      renderAll();
+    });
+    document.getElementById("unplug").addEventListener("click", () => {
+      for (const cap of capNames) capEnabled.set(cap, false);
+      renderAll();
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      for (const cap of capNames) capEnabled.set(cap, true);
+      renderAll();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        filterInput.value = ""; filterText = ""; selectedId = "auth_backend";
+        selectedLevel = "L1"; selectedTransport = "inprocess"; filterInput.blur();
+        renderAll(); renderLadder(); renderTransports();
+      }
+    });
+
+    renderAll();
+    renderLadder();
+    renderTransports();
+  </script>
+</body>
+</html>

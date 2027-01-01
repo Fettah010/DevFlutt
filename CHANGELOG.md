@@ -7,7 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-No unreleased changes.
+### Added
+
+- Post-1.0 `modular` template line, phase P0: pure-Dart `modular_core` primitives (`Result`,
+  `AppError`, `Capability`, `Port`); `capability.yaml` and `modular.yaml` JSON Schemas with
+  Dart validators and actionable diagnostics; L0 gate in local verify scripts and CI with
+  lockfile-enforced resolution, formatting, `dart analyze --fatal-infos`, a JSON test-result
+  guard rejecting zero tests/skips/failures, OSV scanning and licence inventory coverage for
+  the new lockfiles, and a `modular_core` dependency/import policy check.
+- Design proposal `docs/MODULAR-TEMPLATE-PLAN.md`, P0 plan
+  `docs/releases/modular-v0.1.0-plan.md`, and living report
+  `docs/releases/modular-v0.1.0-report.md`.
+
+### Changed
+
+- `THIRD-PARTY-NOTICES.md` regenerated from the two added modular lockfiles.
+- `docs/TESTING.md` documents the modular L0 commands and updated five-lockfile dependency audit.
+
+### Notes
+
+- No `v1.0.0` tags, releases, generator CLI surface, module manifests, presets, or generated
+  output changed. The modular line creates no tag or release in P0.
 
 ## [1.0.0] - 2026-12-30
 

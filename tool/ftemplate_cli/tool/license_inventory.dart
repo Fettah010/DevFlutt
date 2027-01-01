@@ -26,6 +26,8 @@ const List<String> lockfilePaths = <String>[
   'pubspec.lock',
   'tool/ftemplate_cli/pubspec.lock',
   'tool/module_dependency_audit/pubspec.lock',
+  'modular/core/modular_core/pubspec.lock',
+  'modular/shell/modular_cli/pubspec.lock',
 ];
 
 /// A package resolved by a lockfile.

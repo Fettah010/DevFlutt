@@ -10,6 +10,9 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LOG_DIR="$PROJECT_ROOT/build/verify-logs"
 GENERATOR_DIR="$PROJECT_ROOT/tool/ftemplate_cli"
 MODULE_DEPENDENCY_AUDIT_DIR="$PROJECT_ROOT/tool/module_dependency_audit"
+MODULAR_CORE_DIR="$PROJECT_ROOT/modular/core/modular_core"
+MODULAR_CLI_DIR="$PROJECT_ROOT/modular/shell/modular_cli"
+MODULAR_TEST_GUARD="$MODULAR_CLI_DIR/tool/check_test_results.dart"
 mkdir -p "$LOG_DIR"
 
 cd "$PROJECT_ROOT"
@@ -70,6 +73,19 @@ run_check_in generator_test "$GENERATOR_DIR" dart test
 
 run_check_in module_dependency_audit_pub_get "$MODULE_DEPENDENCY_AUDIT_DIR" flutter pub get --enforce-lockfile
 
+run_check_in modular_core_pub_get "$MODULAR_CORE_DIR" dart pub get --enforce-lockfile
+run_check_in modular_core_format "$MODULAR_CORE_DIR" dart format --output=none --set-exit-if-changed .
+run_check_in modular_core_analyze "$MODULAR_CORE_DIR" dart analyze --fatal-infos
+run_check_in modular_core_test "$MODULAR_CORE_DIR" dart test --reporter=json
+run_check modular_core_test_guard dart "$MODULAR_TEST_GUARD" "$LOG_DIR/modular_core_test.log"
+
+run_check_in modular_cli_pub_get "$MODULAR_CLI_DIR" dart pub get --enforce-lockfile
+run_check_in modular_core_policy "$MODULAR_CLI_DIR" dart run tool/check_core_dependencies.dart
+run_check_in modular_cli_format "$MODULAR_CLI_DIR" dart format --output=none --set-exit-if-changed .
+run_check_in modular_cli_analyze "$MODULAR_CLI_DIR" dart analyze --fatal-infos
+run_check_in modular_cli_test "$MODULAR_CLI_DIR" dart test --reporter=json
+run_check modular_cli_test_guard dart "$MODULAR_TEST_GUARD" "$LOG_DIR/modular_cli_test.log"
+
 run_check license_inventory dart run tool/ftemplate_cli/tool/license_inventory.dart --check
 
 run_required_security_check secret_scan_history \
@@ -78,7 +94,9 @@ run_required_security_check secret_scan_worktree \
   gitleaks dir --redact --verbose --report-format json --report-path "$LOG_DIR/gitleaks-worktree.json" .
 run_required_security_check dependency_audit \
   osv-scanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock \
-    --lockfile tool/module_dependency_audit/pubspec.lock --format json \
+    --lockfile tool/module_dependency_audit/pubspec.lock \
+    --lockfile modular/core/modular_core/pubspec.lock \
+    --lockfile modular/shell/modular_cli/pubspec.lock --format json \
     --output-file "$LOG_DIR/osv-scanner.json"
 
 echo "==> release_permissions"

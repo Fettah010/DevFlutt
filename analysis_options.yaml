@@ -4,6 +4,7 @@ analyzer:
   exclude:
     - tool/**
     - bricks/**
+    - modular/**
     - build/**
     - android/**
   language:

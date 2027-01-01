@@ -2,7 +2,7 @@
 
 - Status: In Progress
 - Completed: — | Plan: [`modular-v0.1.0-plan.md`](modular-v0.1.0-plan.md) | Final commit: pending
-- Branch / PR: `work/modular-v0.1.0` | PR: pending
+- Branch / PR: `work/modular-v0.1.0` | PR: #15 (draft) https://github.com/Fettah010/DevFlutt/pull/15
 - GitHub Release: none planned for P0 (no tag/release in this phase)
 
 ## 1. Delivered outcome (vs plan)
@@ -14,7 +14,7 @@ Pending.
 | ID | Expected | Outcome | Evidence IDs |
 |---|---|---|---|
 | AC1 | `modular_core` pure-Dart package with `Result`, `AppError`, `Capability`, `Port`; tests pass; no Flutter/I/O/network imports | Verified at slice (21/21 tests, analyze clean, source-policy test); final V2 pending | E-001 |
-| AC2 | `capability.yaml` schema + validator with enumerated accept/reject matrix and parity test | Pending | — |
+| AC2 | `capability.yaml` schema + validator with enumerated accept/reject matrix and parity test | Verified at slice (44-case matrix with listed==run self-check, 9 parity checks, model tests; 59/59 tests, 0 skipped; analyze/format clean); final V2 pending | E-002 |
 | AC3 | `modular.yaml` schema + validator with enumerated accept/reject matrix and parity test | Pending | — |
 | AC4 | L0 gate in local verify + CI with lockfile-enforced resolve, zero-test/skip guard, OSV/licence coverage, gate self-test | Pending | — |
 | AC5 | No `v1.0.0` surface modified; existing suites/CI jobs remain green | Pending | — |
@@ -50,9 +50,25 @@ log: command output in session; modular/core/modular_core/pubspec.lock
 status: Verified
 ```
 
+```text
+[E-002] T02 | V1 | 2027-01-01 | commit: T02 slice on work/modular-v0.1.0 | tree: T02 files only
+cmd: dir modular/shell/modular_cli:
+     dart pub get; dart pub get --enforce-lockfile; dart format .;
+     dart format --output=none --set-exit-if-changed .; dart analyze --fatal-infos;
+     dart test
+env: Windows 11, PowerShell 7, Dart 3.13.7
+result: exit 0 - format 0 changed (8 files); analyze "No issues found!";
+        59/59 tests passed, 0 skipped. capability matrix: 44 named cases (4 accept
+        incl. CRLF, 40 reject) with tearDownAll listed==run guard; schema parity:
+        9 checks; model/aggregation: 5 tests; matrix self-check: 1. Lockfile committed:
+        yaml 3.1.4, lints 6.1.0, test 1.34.0. Proposal sketch updated with schemaVersion: 1.
+log: command output in session; modular/shell/modular_cli/pubspec.lock
+status: Verified
+```
+
 ## 5. Matrix coverage actually exercised (method, cases run, gaps)
 
-Pending. P0 uses the L0 schema/unit matrices defined in the plan §10; no generated-project matrix applies.
+T02 `capability.yaml` matrix: 44 named cases (4 accept: full sketch, CRLF, contract+frontend, backend-only; 40 reject covering missing/unknown fields, schemaVersion, id/version, parts, ports/events, configKeys, permissions, tests-per-part, agent paths/budget, YAML syntax/duplicate keys/non-mapping). The test suite fails if listed cases != executed cases. Schema↔validator parity: 9 checks. Gaps: composition graph (P1, intentionally out of P0 scope).
 
 ## 6. Performance and size (hardware labelled: real vs proxy)
 
@@ -74,8 +90,8 @@ Pending. Post-P0 documentation decision: promote `docs/MODULAR-TEMPLATE-PLAN.md`
 
 | Channel | Required? | Artifact/version/hash | Verification | Remote status/URL | Blocker / owner action |
 |---|---|---|---|---|---|
-| Local commit / pushed branch | Yes | `work/modular-v0.1.0` | Pending | Not pushed yet | — |
-| Pull request | Yes (draft after first green slice) | — | — | — | — |
+| Local commit / pushed branch | Yes | `work/modular-v0.1.0` (T01 `0c23931`) | T01 verified (E-001); T02 committed locally | Pushed through T01; T02 push pending | - |
+| Pull request | Yes (draft after first green slice) | Draft PR #15 | Open draft, base `main`, head `work/modular-v0.1.0` | https://github.com/Fettah010/DevFlutt/pull/15 | - |
 | Git tag / GitHub Release | No (P0) | — | — | N/A — no tag or release in P0 | — |
 | Template flag | No change | `isTemplate: true` from `v1.0.0` | Not re-probed for P0 | https://github.com/Fettah010/DevFlutt | — |
 

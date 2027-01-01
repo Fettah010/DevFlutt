@@ -1,0 +1,16 @@
+name: modular_cli
+description: Descriptor schemas, validators, and (from P1) the modular CLI.
+version: 0.1.0-dev.1
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+dependencies:
+  modular_core:
+    path: ../../core/modular_core
+  yaml: ^3.1.4
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

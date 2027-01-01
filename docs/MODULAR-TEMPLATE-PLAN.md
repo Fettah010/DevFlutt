@@ -109,6 +109,7 @@ modular/
 ### `capability.yaml` sketch
 
 ```yaml
+schemaVersion: 1               # descriptor format version (independent of capability version)
 id: auth
 version: 1
 parts: [contract, frontend, backend]

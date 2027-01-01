@@ -13,7 +13,7 @@ Pending.
 
 | ID | Expected | Outcome | Evidence IDs |
 |---|---|---|---|
-| AC1 | `modular_core` pure-Dart package with `Result`, `AppError`, `Capability`, `Port`; tests pass; no Flutter/I/O/network imports | Pending | — |
+| AC1 | `modular_core` pure-Dart package with `Result`, `AppError`, `Capability`, `Port`; tests pass; no Flutter/I/O/network imports | Verified at slice (21/21 tests, analyze clean, source-policy test); final V2 pending | E-001 |
 | AC2 | `capability.yaml` schema + validator with enumerated accept/reject matrix and parity test | Pending | — |
 | AC3 | `modular.yaml` schema + validator with enumerated accept/reject matrix and parity test | Pending | — |
 | AC4 | L0 gate in local verify + CI with lockfile-enforced resolve, zero-test/skip guard, OSV/licence coverage, gate self-test | Pending | — |
@@ -34,6 +34,19 @@ result: exit 0 — 17/17 checks PASS (pub get/format/analyze/test, debug+release
         generator pub/format/analyze/test, module dependency audit pub get,
         licence inventory, gitleaks history/worktree, OSV, release permissions)
 log: build/verify-logs/<check>.log
+status: Verified
+```
+
+```text
+[E-001] T01 | V1 | 2027-01-01 | commit: T01 slice on work/modular-v0.1.0 | tree: T01 files only
+cmd: dir modular/core/modular_core:
+     dart pub get; dart format --output=none --set-exit-if-changed .;
+     dart analyze --fatal-infos; dart test --reporter expanded
+env: Windows 11, PowerShell 7, Dart 3.13.7
+result: exit 0 — format 0 changed (10 files); analyze "No issues found!"; 21/21 tests passed,
+        0 skipped; source-policy test confirms lib/ has no dart:/package: imports.
+        Lockfile committed: lints 6.1.0, test 1.34.0, yaml 3.1.4 (transitive dev).
+log: command output in session; modular/core/modular_core/pubspec.lock
 status: Verified
 ```
 

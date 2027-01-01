@@ -1,20 +1,20 @@
 # modular-v0.1.0 — P0: Core primitives, schemas, and composition validator Plan
 
-- Status: Draft
+- Status: In Progress
 - Prepared: 2027-01-01
 - Roadmap section: post-1.0.0 modular template proposal [`docs/MODULAR-TEMPLATE-PLAN.md`](../MODULAR-TEMPLATE-PLAN.md) §2–§7, §8 phase P0
-- Branch / starting commit: `main` / `5583856` (proposal docs committed; `main` is 1 commit ahead of `origin/main` at drafting time)
+- Branch / starting commit: `work/modular-v0.1.0` from `main` / `0685535` (proposal `5583856`; plan draft `0685535`)
 - Previous version: `v1.0.0` shipped 2026-12-30 at `c0d6af6` ([report](v1.0.0-report.md)); this plan starts a separate `modular` product line and does not change `v1.0.0` contracts, tags, or the released template.
 - Authority note: the canonical roadmap governs through `v1.0.0` and is complete. This plan operationalizes the owner-committed modular proposal (`5583856`) for phase P0 only. Promoting the proposal to the canonical post-1.0 roadmap document is an explicit open item (§18).
 
 ## 0. Resume block
 
-- Phase: P2 — plan drafted, not yet readiness-checked; no implementation started
-- Last completed task: none (T01 not started)
-- Next action: owner review of this draft + open decisions in §18, then Ready the plan and start T01 on a `work/modular-v0.1.0` branch
-- Open blockers: none technical. Owner confirmations needed for `Ready`: (a) proposal is the governing post-1.0 roadmap; (b) validator scope boundary in §3 (structural + descriptor-level in P0, composition graph in P1); (c) branch/plan naming (`modular-v0.1.0`; no tag or release in P0)
-- Last verified commit/commands: baseline carried from `v1.0.0` report on `c0d6af6` — local `verify.ps1` 17/17, CI run `52652926615` 40/40 jobs, Patrol run `52652926569`. Not re-executed for `5583856`; its delta from `c0d6af6` is docs-only (`5583856`: proposal + visualization; `f4635f4`: report/handoff docs)
-- Read set: `FLUTTER-AGENT-EXECUTION-PROTOCOL.md` §§0–19; `docs/MODULAR-TEMPLATE-PLAN.md`; `docs/releases/v1.0.0-plan.md`/`report.md`; `docs/TESTING.md`; `manifests/schema/module.schema.json`; `tool/ftemplate_cli/lib/src/manifest/manifest_validator.dart`; `tool/ftemplate_cli/pubspec.yaml`; `.github/workflows/ci.yml` (generator, dependency-audit, license-inventory jobs); `tool/verify/verify.ps1`; `tool/verify/verify.sh` (OSV invocation); `tool/ftemplate_cli/tool/license_inventory.dart` (lockfile list); `AGENTS.md`; `docs/DEFERRED.md`
+- Phase: P3 — plan Ready; starting T01
+- Last completed task: none (plan readied; T01 next)
+- Next action: complete T01 (`modular_core` primitives, tests, README, lockfile), then T02
+- Open blockers: none. Owner instructed "start" on 2027-01-01 after reviewing the draft: P0 proceeds as planned under the committed proposal (`5583856`), with the §3 validator scope boundary, `work/modular-v0.1.0` branch + draft PR, and the `modular-v0.1.0` plan label (no tag/release in P0). Promoting the proposal into a canonical roadmap document remains a post-P0 documentation decision
+- Last verified commit/commands: local `.\tool\verify\verify.ps1` 17/17 PASS (E-000) on clean `0685535`; CI/Patrol carried from `v1.0.0` at `c0d6af6` (runs `52652926615` 40/40, `52652926569` 1/1)
+- Read set: `FLUTTER-AGENT-EXECUTION-PROTOCOL.md` §§0–19; `docs/MODULAR-TEMPLATE-PLAN.md`; `docs/releases/v1.0.0-plan.md`/`report.md`; `docs/TESTING.md`; `manifests/schema/module.schema.json`; `tool/ftemplate_cli/lib/src/manifest/manifest_validator.dart`; `tool/ftemplate_cli/pubspec.yaml`; `tool/ftemplate_cli/analysis_options.yaml`; `.gitignore`; `.github/workflows/ci.yml` (generator, dependency-audit, license-inventory jobs); `tool/verify/verify.ps1`; `tool/verify/verify.sh` (OSV invocation); `tool/ftemplate_cli/tool/license_inventory.dart` (lockfile list); `AGENTS.md`; `docs/DEFERRED.md`
 
 ## 1. Outcome and success definition
 
@@ -87,7 +87,7 @@ modular/
 Boundaries and contracts:
 
 - `modular_core` depends on nothing (no Flutter, no `dart:io`, no packages beyond dev-deps). `modular_cli` depends on `modular_core` via a `path:` dependency (workspace-internal) plus `yaml`; no other runtime packages unless research at slice time justifies and records a review.
-- `Result<T>`/`AppError`: typed success/failure values; sealed hierarchy so callers get exhaustive matching; no provider or transport types. `Capability` and `Port`: value types for capability identity/version and versioned port references (`Name@int`), no behaviour or registry. Shapes are finalized in T01 and documented in the package README; no speculative abstractions.
+- `Result<T>`/`AppError`: typed success/failure values; `Result<T>` is a sealed hierarchy (`Ok<T>`/`Err<T>`) so callers get exhaustive matching, while `AppError` is a `base class` capabilities extend with their own typed errors; no provider or transport types. `Capability` and `Port`: value types for capability identity/version and versioned port references (`Name@int`), no behaviour or registry. Shapes are finalized in T01 and documented in the package README; no speculative abstractions.
 - Validator contract: parse YAML strictly (no code execution, no environment interpolation, duplicate keys rejected), validate against the schema and descriptor rules, return/throw a typed failure carrying actionable messages (`what` is wrong, `why`, `how to fix`), never touch the filesystem beyond the parsed input in P0. Pure functions over strings/maps so tests are deterministic and host-independent (CRLF and POSIX/Windows-style path strings both covered).
 - Schema files are the documented contract; the Dart validator is the enforcement; a parity test (same pattern as `module.schema.json` ↔ `ManifestValidator`) keeps required fields/rules aligned.
 - ADRs: the modular design decisions are recorded in the owner-approved proposal (`docs/MODULAR-TEMPLATE-PLAN.md`). No new ADR is expected for P0; if T01–T03 departs from the proposal, record it in the schema README and amend the proposal or add an ADR per protocol §6.5.
@@ -100,7 +100,7 @@ Boundaries and contracts:
 | T02 | `capability.yaml` schema + descriptor validator | 1 | T01 | R2 | `modular/schemas/capability.schema.json`, `modular/schemas/README.md`, `modular/shell/modular_cli/**` | Schema (draft 2020-12) and Dart parser/validator for `capability.yaml` per proposal §4 (`id`, `version`, `schemaVersion: 1`, `parts`, `provides`, `consumes`, `configKeys`, `permissions`, `tests`, `agent`); rejects unknown/missing fields, bad ids/versions, invalid `Name@int` port/event ids, duplicate entries, invalid parts with actionable messages; parity test schema↔validator | V1: enumerated accept/reject matrix (assert cases listed == cases run, 0 skipped), parity test, format/analyze/test |
 | T03 | `modular.yaml` schema + composition validator | 2 | T02 | R2 | `modular/schemas/modular.schema.json`, `modular/schemas/README.md`, `modular/shell/modular_cli/**` | Schema and Dart validator for proposal §3 composition (`composition`, `capabilities[]` with per-part `path`/`git`/`hosted` sources, `runtime`); rejects missing/unknown fields, duplicate capability ids, invalid id/version/source-union combinations, empty capability list/parts, bad runtime value; scoped per §3 finding (no graph resolution/writes); actionable messages; parity test | V1: enumerated accept/reject matrix (listed == run, 0 skipped), parity test, CRLF/windows-path cases, format/analyze/test |
 | T04 | Wire L0 gate into local verify + CI, gate self-test | 2 | T01–T03 | R2 | `.github/workflows/ci.yml`, `tool/verify/verify.ps1`, `tool/verify/verify.sh`, `tool/ftemplate_cli/tool/license_inventory.dart`, `THIRD-PARTY-NOTICES.md` (only if inventory changes) | New CI job(s) resolve both modular packages with `--enforce-lockfile`, format-check, `dart analyze --fatal-infos`, run `dart test` with a non-zero-executed/zero-skip guard; local verify scripts run the same checks and propagate failures; new lockfiles added to OSV scans in CI and scripts and to the licence-inventory lockfile list; existing gates unchanged or stronger; forbidden-dependency/import check for `modular_core` (no `flutter`/`package:flutter`, no `dart:io`); gate self-test on a throwaway branch (deliberately failing schema test + analyzer error) observed red, then discarded | V1: run checks locally on branch + observe CI run completed green; record gate self-test failure evidence; existing `verify.ps1`/CI pass on candidate |
-| T05 | P0 docs and handoff metadata | 3 | T01–T04 | R1 | `modular/core/modular_core/README.md`, `modular/schemas/README.md`, `docs/TESTING.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/MODULAR-TEMPLATE-PLAN.md` | Docs match actual files/commands verbatim (links resolve, commands copy-pasteable); `docs/TESTING.md` gains modular commands; `AGENTS.md` points to the active plan; `CHANGELOG.md` `[Unreleased]` notes P0 additions; proposal sketch updated where `schemaVersion`/naming differs; report skeleton `docs/releases/modular-v0.1.0-report.md` created per protocol §13 | V1: Markdown link check, command check, docs-vs-tree diff; report acceptance table drafted |
+| T05 | P0 docs and handoff metadata | 3 | T01–T04 | R1 | `modular/core/modular_core/README.md`, `modular/schemas/README.md`, `docs/TESTING.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/MODULAR-TEMPLATE-PLAN.md` | Docs match actual files/commands verbatim (links resolve, commands copy-pasteable); `docs/TESTING.md` gains modular commands; `AGENTS.md` points to the active plan; `CHANGELOG.md` `[Unreleased]` notes P0 additions; proposal sketch updated where `schemaVersion`/naming differs; living report `docs/releases/modular-v0.1.0-report.md` complete for P0 (skeleton created at Ready per protocol §13) | V1: Markdown link check, command check, docs-vs-tree diff; report acceptance table complete |
 
 ## 8. Acceptance criteria
 
@@ -178,9 +178,9 @@ Unchanged `docs/DEFERRED.md` entries (post-1.0.0 `v1.0.0`-line items: Flutter up
 
 ## 18. Plan-readiness checklist (§7.2)
 
-- [ ] Milestone confirmed against roadmap, live tags/releases, previous report — `v1.0.0` complete and release verified; **post-1.0 authority**: proposal committed (`5583856`), owner confirmation to promote/treat as governing roadmap outstanding
-- [x] Repo state, toolchain, host capability ledger recorded; baseline carried from `v1.0.0` (fresh local re-run planned before first implementation commit)
-- [ ] Material decisions dated with evidence and recommendation (this §3 is drafted at P0-plan resolution; owner confirmation of scope boundary and naming outstanding; package versions to re-check at slice start)
+- [x] Milestone confirmed against roadmap, live tags/releases, previous report — `v1.0.0` complete and release verified; **post-1.0 authority**: proposal committed (`5583856`), owner instructed "start" on 2027-01-01 (P0 proceeds as planned under the proposal; canonical-roadmap promotion remains a post-P0 documentation decision)
+- [x] Repo state, toolchain, host capability ledger recorded; fresh local baseline `verify.ps1` 17/17 PASS on clean `0685535` (E-000)
+- [x] Material decisions dated with evidence and recommendation (§3; owner instructed start 2027-01-01 confirming scope boundary, branch, and label; dependency constraints match the generator's locked set and resolve fresh in T01 lockfile)
 - [x] Every task maps to P0 scope, an acceptance criterion, and a risk tier
 - [x] Every acceptance criterion has a verification method and gate; V3 explicitly N/A with reason
 - [x] Matrix, security/licence/dependency, and documentation impacts considered; performance N/A with reason
@@ -193,3 +193,4 @@ Unchanged `docs/DEFERRED.md` entries (post-1.0.0 `v1.0.0`-line items: Flutter up
 |---|---|---|---|
 | 2027-01-01 | P0 (light) | Committed pre-existing untracked proposal docs (`docs/MODULAR-TEMPLATE-PLAN.md`, `docs/visualizations/modular-graph.html`) as `5583856` on `main` (ahead of `origin/main` by 1, not yet pushed); confirmed `v1.0.0` tag/release/template flag remotely; inspected repo conventions and CI/verify entry points for P0 grounding. No code changed. | `git show --stat 5583856`; `gh release list`; `gh repo view`; Flutter `3.47.9` / Dart `3.13.7` |
 | 2027-01-01 | P2 | Drafted this plan (Status: Draft, uncommitted for review). | this file |
+| 2027-01-01 | P2 | Owner instructed "start"; plan readied (Status: In Progress, §18 checklist passed), branch `work/modular-v0.1.0` created from `0685535`, report skeleton created. Fresh local baseline `verify.ps1` 17/17 PASS on clean `0685535`. | E-000; branch/status output |

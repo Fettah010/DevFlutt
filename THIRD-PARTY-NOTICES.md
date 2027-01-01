@@ -6,9 +6,9 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 
 | Package | Version | Scope | Licence |
 | --- | --- | --- | --- |
-| `_fe_analyzer_shared` | 110.0.0 | transitive | BSD-3-Clause |
+| `_fe_analyzer_shared` | 112.0.0 | transitive | BSD-3-Clause |
 | `_flutterfire_internals` | 1.3.79 | transitive | BSD-3-Clause |
-| `analyzer` | 14.6.0 | transitive | BSD-3-Clause |
+| `analyzer` | 14.8.0 | transitive | BSD-3-Clause |
 | `app_links` | 7.2.2 | transitive | Apache-2.0 |
 | `app_links_linux` | 1.0.4 | transitive | Apache-2.0 |
 | `app_links_platform_interface` | 2.0.4 | transitive | Apache-2.0 |
@@ -27,7 +27,7 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 | `charcode` | 1.4.0 | transitive | BSD-3-Clause |
 | `checked_yaml` | 2.0.4 | transitive | BSD-3-Clause |
 | `cli_config` | 0.2.0 | transitive | BSD-3-Clause |
-| `cli_util` | 0.6.0 | transitive | BSD-3-Clause |
+| `cli_util` | 0.6.2 | transitive | BSD-3-Clause |
 | `clock` | 1.1.3 | transitive | Apache-2.0 |
 | `cloud_firestore` | 7.1.0 | direct | BSD-3-Clause |
 | `cloud_firestore_platform_interface` | 8.1.0 | transitive | BSD-3-Clause |
@@ -35,7 +35,7 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 | `code_assets` | 2.1.0 | transitive | BSD-3-Clause |
 | `collection` | 1.19.1 | transitive | BSD-3-Clause |
 | `convert` | 3.1.2 | transitive | BSD-3-Clause |
-| `coverage` | 1.16.0 | transitive | BSD-3-Clause |
+| `coverage` | 1.16.2 | transitive | BSD-3-Clause |
 | `crypto` | 3.0.8 | transitive | BSD-3-Clause |
 | `cupertino_icons` | 1.0.9 | direct | MIT |
 | `dart_jsonwebtoken` | 3.4.1 | transitive | MIT |
@@ -71,7 +71,7 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 | `hooks` | 2.2.0 | transitive | BSD-3-Clause |
 | `http` | 1.6.0 | transitive | BSD-3-Clause |
 | `http_multi_server` | 3.2.3 | transitive | BSD-3-Clause |
-| `http_parser` | 4.1.2 | transitive | BSD-3-Clause |
+| `http_parser` | 4.1.3 | transitive | BSD-3-Clause |
 | `in_app_update` | 5.0.0 | direct | MIT |
 | `intl` | 0.20.3 | direct | BSD-3-Clause |
 | `io` | 1.1.0 | transitive | BSD-3-Clause |
@@ -127,8 +127,8 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 | `shared_preferences_web` | 2.4.3 | transitive | BSD-3-Clause |
 | `shared_preferences_windows` | 2.4.1 | transitive | BSD-3-Clause |
 | `shelf` | 1.4.3 | transitive | BSD-3-Clause |
-| `shelf_packages_handler` | 3.0.2 | transitive | BSD-3-Clause |
-| `shelf_static` | 1.2.0 | transitive | BSD-3-Clause |
+| `shelf_packages_handler` | 3.0.3 | transitive | BSD-3-Clause |
+| `shelf_static` | 1.2.1 | transitive | BSD-3-Clause |
 | `shelf_web_socket` | 3.0.0 | transitive | BSD-3-Clause |
 | `source_gen` | 4.3.1 | transitive | BSD-3-Clause |
 | `source_map_stack_trace` | 2.1.2 | transitive | BSD-3-Clause |
@@ -147,9 +147,9 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 | `supabase_common` | 0.1.2 | transitive | MIT |
 | `supabase_flutter` | 2.18.3 | direct | MIT |
 | `term_glyph` | 1.2.2 | transitive | BSD-3-Clause |
-| `test` | 1.33.0 | direct | BSD-3-Clause |
-| `test_api` | 0.7.15 | transitive | BSD-3-Clause |
-| `test_core` | 0.6.21 | transitive | BSD-3-Clause |
+| `test` | 1.34.0 | direct | BSD-3-Clause |
+| `test_api` | 0.7.16 | transitive | BSD-3-Clause |
+| `test_core` | 0.6.22 | transitive | BSD-3-Clause |
 | `timezone` | 0.11.2 | transitive | BSD-2-Clause |
 | `typed_data` | 1.4.0 | transitive | BSD-3-Clause |
 | `url_launcher` | 6.3.3 | direct | BSD-3-Clause |
@@ -176,6 +176,6 @@ The licence of each package is detected from the `LICENSE` file of the resolved 
 | `workmanager_web` | 0.2.0 | transitive | MIT |
 | `xdg_directories` | 1.1.0 | transitive | BSD-3-Clause |
 | `xml` | 7.1.0 | transitive | MIT |
-| `yaml` | 3.1.4 | transitive | MIT |
+| `yaml` | 3.1.4 | direct | MIT |
 | `yaml_edit` | 2.2.4 | transitive | BSD-3-Clause |
 | `yet_another_json_isolate` | 2.1.1 | transitive | MIT |

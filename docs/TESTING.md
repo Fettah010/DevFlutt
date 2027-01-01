@@ -30,7 +30,8 @@ The installer verifies the official Windows x64 release asset SHA-256 values
 before installation and adds the per-user tool directory to `PATH`. Scanner
 logs and JSON reports are written under `build/verify-logs/`; Gitleaks scans
 repository history and the current working tree, and OSV-Scanner audits the
-three committed lockfiles.
+five committed lockfiles (root, generator, optional module audit graph, and the
+two `modular` packages).
 
 ## Individual commands
 
@@ -47,6 +48,16 @@ three committed lockfiles.
 | Generator format check | `cd tool/ftemplate_cli && dart format --output=none --set-exit-if-changed .` |
 | Generator analysis | `cd tool/ftemplate_cli && dart analyze --fatal-infos` |
 | Generator tests | `cd tool/ftemplate_cli && dart test` |
+| Resolve `modular_core` dependencies | `cd modular/core/modular_core && dart pub get --enforce-lockfile` |
+| `modular_core` format check | `cd modular/core/modular_core && dart format --output=none --set-exit-if-changed .` |
+| `modular_core` analysis | `cd modular/core/modular_core && dart analyze --fatal-infos` |
+| `modular_core` tests | `cd modular/core/modular_core && dart test --reporter=json` |
+| `modular_core` dependency policy | `cd modular/shell/modular_cli && dart run tool/check_core_dependencies.dart` |
+| Resolve `modular_cli` dependencies | `cd modular/shell/modular_cli && dart pub get --enforce-lockfile` |
+| `modular_cli` format check | `cd modular/shell/modular_cli && dart format --output=none --set-exit-if-changed .` |
+| `modular_cli` analysis | `cd modular/shell/modular_cli && dart analyze --fatal-infos` |
+| `modular_cli` tests | `cd modular/shell/modular_cli && dart test --reporter=json` |
+| Modular test-result guard | `dart modular/shell/modular_cli/tool/check_test_results.dart <test-events.jsonl>` |
 | Patrol smoke UI test | `dart run tool/patrol/run.dart --suite smoke` |
 | Patrol Android regression tests | `dart run tool/patrol/run.dart --suite regression` |
 | Generated-project matrix guard | `dart tool/verify/generated_project_matrix.dart --check` |
@@ -54,7 +65,7 @@ three committed lockfiles.
 | Optional module dependency graph | `cd tool/module_dependency_audit && flutter pub get --enforce-lockfile` |
 | Secret scan history | `gitleaks git --redact --verbose .` |
 | Secret scan working tree | `gitleaks dir --redact --verbose .` |
-| Dependency audit | `osv-scanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock --lockfile tool/module_dependency_audit/pubspec.lock --format json` |
+| Dependency audit | `osv-scanner scan source --lockfile pubspec.lock --lockfile tool/ftemplate_cli/pubspec.lock --lockfile tool/module_dependency_audit/pubspec.lock --lockfile modular/core/modular_core/pubspec.lock --lockfile modular/shell/modular_cli/pubspec.lock --format json` |
 
 The format check scopes to `lib` and `test`. The repository also holds the Mason brick
 templates, whose content is not parseable Dart until it is rendered, so formatting the
@@ -84,7 +95,7 @@ flutter run --flavor dev --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=ht
 |-------|----------|-------|
 | Unit | `test/unit/` | Configuration parsing and validation. |
 | Widget | `test/widget/` | Theme, home screen, and the application root. |
-| CI | `.github/workflows/ci.yml` | Format, analyze, test, debug and release Android builds, the generated-project matrix, and the supply-chain gates. |
+| CI | `.github/workflows/ci.yml` | Format, analyze, test, debug and release Android builds, the generated-project matrix, the modular L0 gate, and the supply-chain gates. |
 
 The generated projects carry their own tests. The `blank` preset ships the configuration,
 theme, and home-screen tests; `core` adds the router tests (deep link, unknown route, and
@@ -197,6 +208,54 @@ session persistence.
 The generated-project matrix also covers the Firestore and Supabase data adapters alone and
 with their matching auth adapter. Those tests use provider fakes; they do not contact live
 Firebase or Supabase projects.
+
+## Modular L0 gate
+
+The post-1.0 `modular` template line adds two packages under `modular/`:
+
+- `modular/core/modular_core`: pure-Dart primitives (`Result`, `AppError`, `Capability`, `Port`).
+- `modular/shell/modular_cli`: `capability.yaml` and `modular.yaml` schema validators plus the
+  L0 gate helper tools; see [`../modular/schemas/README.md`](../modular/schemas/README.md).
+
+The root `analysis_options.yaml` excludes `modular/**` (as it does `tool/**`); each modular package
+is analyzed with `--fatal-infos` by its own L0 checks below using its own package configuration.
+
+Run the package checks directly:
+
+```sh
+(cd modular/core/modular_core && dart pub get --enforce-lockfile)
+(cd modular/core/modular_core && dart format --output=none --set-exit-if-changed .)
+(cd modular/core/modular_core && dart analyze --fatal-infos)
+(cd modular/core/modular_core && dart test)
+(cd modular/shell/modular_cli && dart pub get --enforce-lockfile)
+(cd modular/shell/modular_cli && dart run tool/check_core_dependencies.dart)
+(cd modular/shell/modular_cli && dart format --output=none --set-exit-if-changed .)
+(cd modular/shell/modular_cli && dart analyze --fatal-infos)
+(cd modular/shell/modular_cli && dart test)
+```
+
+`tool/verify/verify.ps1`, `tool/verify/verify.sh`, and the CI `modular` job run the same checks
+and wrap the package test runs with the JSON result guard:
+
+```sh
+mkdir -p build/verify-logs
+(cd modular/core/modular_core && dart test --reporter=json) \
+  > build/verify-logs/modular_core_test_events.json
+dart modular/shell/modular_cli/tool/check_test_results.dart \
+  build/verify-logs/modular_core_test_events.json
+(cd modular/shell/modular_cli && dart test --reporter=json) \
+  > build/verify-logs/modular_cli_test_events.json
+dart modular/shell/modular_cli/tool/check_test_results.dart \
+  build/verify-logs/modular_cli_test_events.json
+```
+
+The result guard rejects missing successful completion events, zero visible executed tests,
+skips, and failures. `tool/check_core_dependencies.dart` fails if `modular_core` gains runtime
+dependencies, a Flutter dependency, or any `dart:`/`package:` import/export in `lib/`. Both
+modular lockfiles are included in the OSV dependency audit and the licence inventory.
+
+P0 validates descriptors structurally and at the descriptor level only; cross-capability graph
+resolution, source fetching, and `module.lock` are phase P1. P0 creates no tag or release.
 
 ## Android UI tests
 
